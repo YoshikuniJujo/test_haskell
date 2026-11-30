@@ -11,14 +11,12 @@ import System.FilePath
 
 main :: IO ()
 main = do
-	cwd <- getCurrentDirectory
-	let	prjName = takeFileName cwd
-	binPath <- chomp
-		<$> readProcess "cabal" ["list-bin", prjName] ""
-	let	path = binPath <.> "jsexe" </> "all.js"
+	prjnm <- takeFileName <$> getCurrentDirectory
+	binpth <- chomp <$> readProcess "cabal" ["list-bin", prjnm] ""
+	let	apth = binpth <.> "jsexe" </> "all.js"
 	createDirectoryIfMissing False "dist"
 	copyFile "index.html" "dist/index.html"
-	copyFile path "dist/all.js"
+	copyFile apth "dist/all.js"
 
 chomp :: String -> String
 chomp = reverse . dropWhile isSpace . reverse
