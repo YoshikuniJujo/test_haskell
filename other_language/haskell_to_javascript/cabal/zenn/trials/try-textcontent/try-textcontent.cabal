@@ -75,7 +75,7 @@ library
     -- other-extensions:
 
     -- Other library packages from which modules are imported.
-    build-depends:    base ^>=4.20.0.0
+    build-depends:    base >=4.20.0.0 && < 5
 
     -- Directories containing source files.
     hs-source-dirs:   src
@@ -104,7 +104,7 @@ executable try-textcontent
 
     -- Other library packages from which modules are imported.
     build-depends:
-        base ^>=4.20.0.0,
+        base >=4.20.0.0 && < 5,
         try-textcontent
 
     -- Directories containing source files.
