@@ -3,7 +3,7 @@
 {-# OPTIONS_GHC -Wall -fno-warn-tabs #-}
 
 module GHC.JS.Value (
-	V(..), IsJSVal(..), Some, consoleLog
+	V(..), IsJSVal(..), Some, cast, consoleLog
 ) where
 
 import GHC.JS.Prim
@@ -31,6 +31,9 @@ foreign import javascript "((a, x) => { a.push(x); })"
 
 instance IsJSVal v => IsJSVal [v] where toJSVal = toJSValList
 instance (IsJSVal v, Tp.Typeable v) => V [v]
+
+cast :: (V v1, V v2) => v1 -> Maybe v2
+cast = fromV . toV
 
 consoleLog :: V v => v -> IO ()
 consoleLog o = js_consoleLog $ toJSVal o
