@@ -2,12 +2,13 @@
 {-# LANGUAGE ExistentialQuantification #-}
 {-# OPTIONS_GHC -Wall -fno-warn-tabs #-}
 
-module GHC.JS.Value where
+module GHC.JS.Value (
+	V(..), IsJSVal(..), Some, consoleLog
+) where
 
 import GHC.JS.Prim
-import System.IO.Unsafe (unsafePerformIO)
-
 import Data.Typeable qualified as Tp
+import System.IO.Unsafe (unsafePerformIO)
 
 data Some = forall v . V v => Some v
 
@@ -21,12 +22,9 @@ class (IsJSVal v, Tp.Typeable v) => V v where
 	toV = Some; fromV (Some v) = Tp.cast v
 
 fromListRaw :: [JSVal] -> IO JSVal
-fromListRaw xs = do
-	a <- js_new
-	mapM_ (js_push a) xs
-	pure a
+fromListRaw xs = do a <- js_empty; a <$ js_push a `mapM_` xs
 
-foreign import javascript "(() => { return Array(); })" js_new :: IO JSVal
+foreign import javascript "(() => { return []; })" js_empty :: IO JSVal
 
 foreign import javascript "((a, x) => { a.push(x); })"
 	js_push :: JSVal -> JSVal -> IO ()
@@ -44,6 +42,6 @@ instance IsJSVal Int where toJSVal = toJSInt
 instance V Int
 
 instance IsJSVal Char where
-	toJSVal = toJSString . (: [])
-	toJSValList = (toJSString $!)
+	toJSVal = toJSString . (: ""); toJSValList = (toJSString $!)
+
 instance V Char

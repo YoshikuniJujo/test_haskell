@@ -3,8 +3,6 @@
 
 module Main (main) where
 
-import qualified MyLib (someFunc)
-
 import GHC.JS.Value qualified as JS.Value
 
 foreign import javascript "(() => console.log('foobar'))" foobar :: IO ()
@@ -12,7 +10,6 @@ foreign import javascript "(() => console.log('foobar'))" foobar :: IO ()
 main :: IO ()
 main = do
 	putStrLn "Hello, Haskell!"
-	MyLib.someFunc
 	foobar
 	JS.Value.consoleLog (123 :: Int)
 	JS.Value.consoleLog [123 :: Int, 456, 789]
