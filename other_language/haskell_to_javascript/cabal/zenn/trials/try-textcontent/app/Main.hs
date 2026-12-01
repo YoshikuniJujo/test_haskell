@@ -3,9 +3,14 @@
 
 module Main (main) where
 
+import GHC.JS.Prim
 import GHC.JS.Value qualified as JS.Value
 
 foreign import javascript "(() => console.log('foobar'))" foobar :: IO ()
+
+foreign import javascript
+	"((c) => { a = { b: 123, c: 456 }; d = { ...a, [c]: 789 }; console.log(d); })"
+	baz :: JSVal -> IO ()
 
 main :: IO ()
 main = do
@@ -16,3 +21,5 @@ main = do
 	JS.Value.consoleLog 'c'
 	JS.Value.consoleLog "Hello"
 	JS.Value.consoleLog ["Hello", "World"]
+	baz $ toJSString "c"
+	baz $ toJSString "d"
