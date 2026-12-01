@@ -12,7 +12,10 @@ someFunc = putStrLn "someFunc"
 
 type Lens s a = forall f . Functor f => (a -> f a) -> s -> f s
 
-lens :: (s -> a) -> (s -> a -> s) -> Lens s a
+type Lens' s t a b = forall f . Functor f => (a -> f b) -> s -> f t
+
+-- lens :: (s -> a) -> (s -> a -> s) -> Lens s a
+lens :: (s -> a) -> (s -> b -> t) -> Lens' s t a b
 -- lens gt st f s = st s <$> f (gt s)
 lens gt st f = \s -> st s <$> f (gt s)
 
