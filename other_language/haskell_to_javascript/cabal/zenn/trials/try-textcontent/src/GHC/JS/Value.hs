@@ -3,8 +3,12 @@
 {-# OPTIONS_GHC -Wall -fno-warn-tabs #-}
 
 module GHC.JS.Value (
-	V(..), IsJSVal(..), Some(..), Other(..), cast, consoleLog
+	V(..), IsJSVal(..), Some(..), Other(..), cast, consoleLog,
+	String
 ) where
+
+import Prelude hiding (String)
+import Prelude qualified as P
 
 import GHC.JS.Prim
 import Data.Typeable qualified as Tp
@@ -65,3 +69,18 @@ data Other = Other JSVal
 
 instance IsJSVal Other where toJSVal (Other o) = o
 instance V Other
+
+data String = String P.String
+
+instance IsJSVal String where toJSVal (String s) = toJSString s
+instance V String where
+	fromV (Some v) = case (Tp.cast v, isString v) of
+		(Just s, _) -> Just $ String s
+		(_, True) -> Just . String . fromJSString $ toJSVal v
+		_ -> Nothing
+
+isString :: IsJSVal v => v -> Bool
+isString = js_isString . toJSVal
+
+foreign import javascript "(s => { console.log(typeof s === 'string'); return typeof s === 'string' })"
+	js_isString :: JSVal -> Bool
