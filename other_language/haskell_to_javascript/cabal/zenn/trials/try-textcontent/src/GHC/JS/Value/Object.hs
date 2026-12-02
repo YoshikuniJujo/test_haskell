@@ -84,7 +84,7 @@ get2 k = (^. at k)
 
 set2 :: JS.Value.V b => String -> b -> Plain -> Plain
 -- set2 k = set' $ at k
-set2 k v s = s & (at k) ?~ v -- set' (at k) v s
+set2 k v s = s & (at k) .~ v -- set' (at k) v s
 
-(?~) :: Lens s t a b -> b -> s -> t
-(?~) l v s = runIdentity $ l (const $ Identity v) s
+(.~) :: Lens s t a b -> b -> s -> t
+(.~) l v s = runIdentity $ l (const $ Identity v) s
