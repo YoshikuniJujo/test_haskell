@@ -44,7 +44,17 @@ foreign import javascript "((v) => { console.log(v); })"
 	js_consoleLog :: JSVal -> IO ()
 
 instance IsJSVal Int where toJSVal = toJSInt
-instance V Int
+instance V Int where
+	fromV (Some v) = case (Tp.cast v, isSafeInteger v) of
+		(Just n, _) -> Just n
+		(_, True) -> Just . fromJSInt $ toJSVal v
+		_ -> Nothing
+
+isSafeInteger :: IsJSVal v => v -> Bool
+isSafeInteger = js_isSafeInteger . toJSVal
+
+foreign import javascript "(n => Number.isSafeInteger(n))"
+	js_isSafeInteger :: JSVal -> Bool
 
 instance IsJSVal Char where
 	toJSVal = toJSString . (: ""); toJSValList = (toJSString $!)

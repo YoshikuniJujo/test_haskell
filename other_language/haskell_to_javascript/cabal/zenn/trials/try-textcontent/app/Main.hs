@@ -1,4 +1,5 @@
 {-# LANGUAGE ImportQualifiedPost #-}
+{-# LANGUAGE TypeApplications #-}
 {-# OPTIONS_GHC -Wall -fno-warn-tabs #-}
 
 module Main (main) where
@@ -33,14 +34,20 @@ main = do
 	js_foo
 	print is123Plain
 	print isEmptyPlain
-	let	foo = JS.Object.set JS.Object.empty "foo" "bar"
-		hoge = JS.Object.set JS.Object.empty "hoge" foo
+	let	foo = JS.Object.set "foo" "bar" JS.Object.empty
+		hoge = JS.Object.set "hoge" foo JS.Object.empty
+		piyo = JS.Object.set "piyo" (123 :: Int) JS.Object.empty
 	JS.Value.consoleLog foo
-	JS.Value.consoleLog $ JS.Object.get foo "foo"
-	JS.Value.consoleLog $ JS.Object.get foo "baz"
+--	maybe (pure ()) (JS.Value.consoleLog @String) $ JS.Object.get "foo" foo
+	maybe (pure ()) (JS.Value.consoleLog @JS.Value.Other) $ JS.Object.get "foo" foo
+--	JS.Value.consoleLog $ JS.Object.get "baz" foo
 	JS.Value.consoleLog hoge
+	{-
 	JS.Value.consoleLog
 		. fromJust
-		. ((`JS.Object.get` "foo") <$>)
-		. JS.Value.cast
-		$ JS.Object.get hoge "hoge"
+		. (JS.Object.get "foo" <$>)
+		$ JS.Object.get "hoge" hoge
+		-}
+	JS.Value.consoleLog piyo
+	maybe (pure ()) (JS.Value.consoleLog @JS.Value.Other) $ JS.Object.get "piyo" piyo
+	maybe (pure ()) (JS.Value.consoleLog @Int) $ JS.Object.get "piyo" piyo

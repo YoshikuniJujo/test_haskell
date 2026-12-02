@@ -1,4 +1,5 @@
 {-# LANGUAGE ImportQualifiedPost #-}
+{-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE ExistentialQuantification #-}
 {-# OPTIONS_GHC -Wall -fno-warn-tabs #-}
 
@@ -39,13 +40,13 @@ empty = Plain js_empty
 
 foreign import javascript "(() => ({}))" js_empty :: JSVal
 
-get :: Plain -> String -> JS.Value.Other
-get (Plain o) ky = JS.Value.Other $ js_get o (toJSString ky)
+get :: JS.Value.V v => String -> Plain -> Maybe v
+get ky (Plain o) = JS.Value.cast . JS.Value.Other $ js_get o (toJSString ky)
 
 foreign import javascript "((o, k) => o[k])" js_get :: JSVal -> JSVal -> JSVal
 
-set :: JS.Value.IsJSVal v => Plain -> String -> v -> Plain
-set (Plain o) ky v = Plain $ js_set o (toJSString ky) (JS.Value.toJSVal v)
+set :: JS.Value.IsJSVal v => String -> v -> Plain -> Plain
+set ky v (Plain o) = Plain $ js_set o (toJSString ky) (JS.Value.toJSVal v)
 
 foreign import javascript "((o, k, v) => ({ ...o, [k]: v }))"
 	js_set :: JSVal -> JSVal -> JSVal -> JSVal
@@ -55,3 +56,11 @@ isPlainObject = js_isPlainObject . JS.Value.toJSVal
 
 foreign import javascript "((v) => isPlainObject(v))"
 	js_isPlainObject :: JSVal -> Bool
+
+type Lens s t a b = forall f . Functor f => (a -> f b) -> s -> f t
+
+lens :: (s -> a) -> (b -> s -> t) -> Lens s t a b
+lens gt st = \f s -> (`st` s) <$> f (gt s)
+
+-- at :: String -> Lens Plain Plain
+-- at k = lens (get k) (set k)
