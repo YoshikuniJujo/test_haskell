@@ -7,6 +7,8 @@ module Main (main) where
 import GHC.JS.Prim
 import GHC.JS.Value qualified as JS.Value
 import GHC.JS.Value.Object qualified as JS.Object
+import GHC.JS.Value.Object (at, (^.), (?~))
+import Data.Function
 import Data.Maybe
 
 foreign import javascript "(() => console.log('foobar'))" foobar :: IO ()
@@ -34,11 +36,11 @@ main = do
 	js_foo
 	print is123Plain
 	print isEmptyPlain
-	let	foo = JS.Object.set2 "foo" "bar" JS.Object.empty
+	let	foo = JS.Object.empty & at "foo" ?~ "bar"
 		hoge = JS.Object.set2 "hoge" foo JS.Object.empty
 		piyo = JS.Object.set2 "piyo" (123 :: Int) JS.Object.empty
 	JS.Value.consoleLog foo
-	maybe (pure ()) (JS.Value.consoleLog @JS.Value.String) $ JS.Object.get2 "foo" foo
+	maybe (pure ()) (JS.Value.consoleLog @JS.Value.String) $ foo ^. at "foo"
 	maybe (pure ()) (JS.Value.consoleLog @JS.Value.Other) $ JS.Object.get2 "foo" foo
 	maybe (pure ()) (JS.Value.consoleLog @JS.Value.Other) $ JS.Object.get2 "baz" foo
 	JS.Value.consoleLog hoge

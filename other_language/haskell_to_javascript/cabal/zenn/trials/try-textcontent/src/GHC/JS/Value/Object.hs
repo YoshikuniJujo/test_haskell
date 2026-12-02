@@ -10,6 +10,8 @@ import GHC.JS.Value qualified as JS.Value
 import Data.Typeable (cast)
 import Data.Functor.Const
 import Data.Functor.Identity
+import Data.Function
+-- import Lens.Micro hiding (at, set, lens)
 
 data O = forall o . JS.Value.V o => O o
 
@@ -74,7 +76,15 @@ set' :: Lens s t a b -> b -> s -> t
 set' l x = runIdentity . l (const $ Identity x)
 
 get2 :: JS.Value.V v => String -> Plain -> Maybe v
-get2 k = get' $ at k
+-- get2 k = get' $ at k
+get2 k = (^. at k)
+
+(^.) :: s -> Lens s t a b -> a
+(^.) s l = getConst $ l Const s
 
 set2 :: JS.Value.V b => String -> b -> Plain -> Plain
-set2 k = set' $ at k
+-- set2 k = set' $ at k
+set2 k v s = s & (at k) ?~ v -- set' (at k) v s
+
+(?~) :: Lens s t a b -> b -> s -> t
+(?~) l v s = runIdentity $ l (const $ Identity v) s
