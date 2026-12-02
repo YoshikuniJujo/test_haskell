@@ -1,8 +1,10 @@
 {-# LANGUAGE ImportQualifiedPost #-}
 {-# LANGUAGE ExistentialQuantification #-}
+{-# OPTIONS_GHC -Wall -fno-warn-tabs #-}
 
 module GHC.JS.Value.Object where
 
+import GHC.JS.Prim
 import GHC.JS.Value qualified as JS.Value
 import Data.Typeable (cast)
 
@@ -18,3 +20,22 @@ toValue = JS.Value.toV . O
 
 fromValue :: JS.Value.V o => JS.Value.Some -> Maybe o
 fromValue v = JS.Value.fromV v >>= \(O o) -> cast o
+
+data Plain = Plain JSVal
+
+instance JS.Value.IsJSVal Plain where toJSVal (Plain p) = p
+instance JS.Value.V Plain where toV = toValue; fromV = fromValue
+instance IsO Plain
+
+empty :: Plain
+empty = Plain js_empty
+
+foreign import javascript "(() => ({}))" js_empty :: JSVal
+
+-- get :: Plain -> String -> JS.Value.Some
+-- get (Plain o) ky = JS.Value.Some $ js_get o (toJSString ky)
+
+foreign import javascript "((o, k) => o[k])" js_get :: JSVal -> JSVal -> JSVal
+
+foreign import javascript "((o, k, v) => ({ ...o, [k]: v })"
+	js_set :: JSVal -> JSVal -> JSVal -> JSVal

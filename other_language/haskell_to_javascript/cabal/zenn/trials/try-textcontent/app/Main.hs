@@ -5,6 +5,7 @@ module Main (main) where
 
 import GHC.JS.Prim
 import GHC.JS.Value qualified as JS.Value
+import GHC.JS.Value.Object qualified as JS.Object
 
 foreign import javascript "(() => console.log('foobar'))" foobar :: IO ()
 
@@ -23,3 +24,4 @@ main = do
 	JS.Value.consoleLog ["Hello", "World"]
 	baz $ toJSString "c"
 	baz $ toJSString "d"
+	JS.Value.consoleLog JS.Object.empty

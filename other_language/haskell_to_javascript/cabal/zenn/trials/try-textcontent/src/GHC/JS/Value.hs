@@ -3,7 +3,7 @@
 {-# OPTIONS_GHC -Wall -fno-warn-tabs #-}
 
 module GHC.JS.Value (
-	V(..), IsJSVal(..), Some, cast, consoleLog
+	V(..), IsJSVal(..), Some(..), cast, consoleLog
 ) where
 
 import GHC.JS.Prim
