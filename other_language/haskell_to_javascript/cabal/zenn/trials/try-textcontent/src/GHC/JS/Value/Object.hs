@@ -24,7 +24,14 @@ fromValue v = JS.Value.fromV v >>= \(O o) -> cast o
 data Plain = Plain JSVal
 
 instance JS.Value.IsJSVal Plain where toJSVal (Plain p) = p
-instance JS.Value.V Plain where toV = toValue; fromV = fromValue
+
+instance JS.Value.V Plain where
+	toV = toValue
+	fromV o = case (fromValue o, isPlainObject o) of
+		(Just v, _) -> Just v
+		(_, True) -> Just . Plain $ JS.Value.toJSVal o
+		_ -> Nothing
+
 instance IsO Plain
 
 empty :: Plain
@@ -32,10 +39,19 @@ empty = Plain js_empty
 
 foreign import javascript "(() => ({}))" js_empty :: JSVal
 
--- get :: Plain -> String -> JS.Value.Some
--- get (Plain o) ky = JS.Value.Some $ js_get o (toJSString ky)
+get :: Plain -> String -> JS.Value.Other
+get (Plain o) ky = JS.Value.Other $ js_get o (toJSString ky)
 
 foreign import javascript "((o, k) => o[k])" js_get :: JSVal -> JSVal -> JSVal
 
-foreign import javascript "((o, k, v) => ({ ...o, [k]: v })"
+set :: JS.Value.IsJSVal v => Plain -> String -> v -> Plain
+set (Plain o) ky v = Plain $ js_set o (toJSString ky) (JS.Value.toJSVal v)
+
+foreign import javascript "((o, k, v) => ({ ...o, [k]: v }))"
 	js_set :: JSVal -> JSVal -> JSVal -> JSVal
+
+isPlainObject :: JS.Value.IsJSVal v => v -> Bool
+isPlainObject = js_isPlainObject . JS.Value.toJSVal
+
+foreign import javascript "((v) => isPlainObject(v))"
+	js_isPlainObject :: JSVal -> Bool

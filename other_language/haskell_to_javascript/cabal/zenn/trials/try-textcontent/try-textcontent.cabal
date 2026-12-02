@@ -70,6 +70,10 @@ library
       GHC.JS.Value,
       GHC.JS.Value.Object
 
+    js-sources:
+      js/foo.js,
+      js/tools.js
+
     -- Modules included in this library but not exported.
     -- other-modules:
 

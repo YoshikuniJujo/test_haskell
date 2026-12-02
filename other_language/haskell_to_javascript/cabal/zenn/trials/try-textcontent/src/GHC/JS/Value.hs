@@ -3,7 +3,7 @@
 {-# OPTIONS_GHC -Wall -fno-warn-tabs #-}
 
 module GHC.JS.Value (
-	V(..), IsJSVal(..), Some(..), cast, consoleLog
+	V(..), IsJSVal(..), Some(..), Other(..), cast, consoleLog
 ) where
 
 import GHC.JS.Prim
@@ -11,6 +11,8 @@ import Data.Typeable qualified as Tp
 import System.IO.Unsafe (unsafePerformIO)
 
 data Some = forall v . V v => Some v
+
+instance IsJSVal Some where toJSVal (Some v) = toJSVal v
 
 class IsJSVal v where
 	toJSVal :: v -> JSVal
@@ -48,3 +50,8 @@ instance IsJSVal Char where
 	toJSVal = toJSString . (: ""); toJSValList = (toJSString $!)
 
 instance V Char
+
+data Other = Other JSVal
+
+instance IsJSVal Other where toJSVal (Other o) = o
+instance V Other
