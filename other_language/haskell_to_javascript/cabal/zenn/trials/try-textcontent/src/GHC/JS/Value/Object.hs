@@ -8,6 +8,8 @@ module GHC.JS.Value.Object where
 import GHC.JS.Prim
 import GHC.JS.Value qualified as JS.Value
 import Data.Typeable (cast)
+import Data.Functor.Const
+import Data.Functor.Identity
 
 data O = forall o . JS.Value.V o => O o
 
@@ -62,5 +64,17 @@ type Lens s t a b = forall f . Functor f => (a -> f b) -> s -> f t
 lens :: (s -> a) -> (b -> s -> t) -> Lens s t a b
 lens gt st = \f s -> (`st` s) <$> f (gt s)
 
--- at :: String -> Lens Plain Plain
--- at k = lens (get k) (set k)
+at :: JS.Value.V v => String -> Lens Plain Plain (Maybe v) v
+at k = lens (get k) (set k)
+
+get' :: Lens s t a b -> s -> a
+get' l = getConst . l Const
+
+set' :: Lens s t a b -> b -> s -> t
+set' l x = runIdentity . l (const $ Identity x)
+
+get2 :: JS.Value.V v => String -> Plain -> Maybe v
+get2 k = get' $ at k
+
+set2 :: JS.Value.V b => String -> b -> Plain -> Plain
+set2 k = set' $ at k

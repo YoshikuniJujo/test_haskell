@@ -34,18 +34,18 @@ main = do
 	js_foo
 	print is123Plain
 	print isEmptyPlain
-	let	foo = JS.Object.set "foo" "bar" JS.Object.empty
-		hoge = JS.Object.set "hoge" foo JS.Object.empty
-		piyo = JS.Object.set "piyo" (123 :: Int) JS.Object.empty
+	let	foo = JS.Object.set2 "foo" "bar" JS.Object.empty
+		hoge = JS.Object.set2 "hoge" foo JS.Object.empty
+		piyo = JS.Object.set2 "piyo" (123 :: Int) JS.Object.empty
 	JS.Value.consoleLog foo
-	maybe (pure ()) (JS.Value.consoleLog @JS.Value.String) $ JS.Object.get "foo" foo
-	maybe (pure ()) (JS.Value.consoleLog @JS.Value.Other) $ JS.Object.get "foo" foo
-	maybe (pure ()) (JS.Value.consoleLog @JS.Value.Other) $ JS.Object.get "baz" foo
+	maybe (pure ()) (JS.Value.consoleLog @JS.Value.String) $ JS.Object.get2 "foo" foo
+	maybe (pure ()) (JS.Value.consoleLog @JS.Value.Other) $ JS.Object.get2 "foo" foo
+	maybe (pure ()) (JS.Value.consoleLog @JS.Value.Other) $ JS.Object.get2 "baz" foo
 	JS.Value.consoleLog hoge
 	JS.Value.consoleLog @JS.Value.Other
 		. fromJust
-		. (JS.Object.get "foo" =<<)
-		$ JS.Object.get "hoge" hoge
+		. (JS.Object.get2 "foo" =<<)
+		$ JS.Object.get2 "hoge" hoge
 	JS.Value.consoleLog piyo
-	maybe (pure ()) (JS.Value.consoleLog @JS.Value.Other) $ JS.Object.get "piyo" piyo
-	maybe (pure ()) (JS.Value.consoleLog @Int) $ JS.Object.get "piyo" piyo
+	maybe (pure ()) (JS.Value.consoleLog @JS.Value.Other) $ JS.Object.get2 "piyo" piyo
+	maybe (pure ()) (JS.Value.consoleLog @Int) $ JS.Object.get2 "piyo" piyo
