@@ -8,6 +8,7 @@ import GHC.JS.Prim
 import GHC.JS.Value qualified as JS.Value
 import GHC.JS.Value.Object qualified as JS.Object
 import GHC.JS.Value.Object (at, (^.), (.~))
+import Control.Monad
 import Data.Function
 import Data.Maybe
 
@@ -47,9 +48,10 @@ main = do
 	maybe (pure ()) (JS.Value.consoleLog @JS.Value.Other) $ JS.Object.get2 "baz" foo
 	JS.Value.consoleLog hoge
 	JS.Value.consoleLog @JS.Value.Other
-		. fromJust
-		. (JS.Object.get2 "foo" =<<)
-		$ JS.Object.get2 "hoge" hoge
+		. fromJust . ((^. at "foo") =<<) $ hoge ^. at "hoge"
+	JS.Value.consoleLog @JS.Value.Other
+--		. fromJust $ hoge ^. (at "hoge" . (. fromJust) . at "foo")
+		. fromJust $ hoge ^. (at "hoge" . (. fromMaybe JS.Object.empty) . at "foo")
 	JS.Value.consoleLog piyo
 	maybe (pure ()) (JS.Value.consoleLog @JS.Value.Other) $ JS.Object.get2 "piyo" piyo
 	maybe (pure ()) (JS.Value.consoleLog @Int) $ JS.Object.get2 "piyo" piyo
