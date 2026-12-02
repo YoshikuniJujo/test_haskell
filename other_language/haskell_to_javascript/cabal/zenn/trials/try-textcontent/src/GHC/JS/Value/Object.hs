@@ -11,6 +11,7 @@ import Data.Typeable (cast)
 import Data.Functor.Const
 import Data.Functor.Identity
 import Data.Function
+import Data.Maybe
 -- import Lens.Micro hiding (at, set, lens)
 
 data O = forall o . JS.Value.V o => O o
@@ -88,3 +89,6 @@ set2 k v s = s & (at k) .~ v -- set' (at k) v s
 
 (.~) :: Lens s t a b -> b -> s -> t
 (.~) l v s = runIdentity $ l (const $ Identity v) s
+
+def :: a -> Lens (Maybe a) b a b
+def d = (. fromMaybe d)
