@@ -32,3 +32,14 @@ getModify l f = l \x -> (x, f x)
 
 toWriter :: Monoid a => Lens s t a b -> b -> s -> (t, a)
 toWriter l y s = runWriter $ l (\x -> do tell x; pure y) s
+
+type Traversal s t a b = forall f . Applicative f => (a -> f b) -> s -> f t
+
+traversal' :: (s -> Maybe a) -> (s -> a -> s) -> Traversal s s a a
+traversal' gt = affineTraversal (\s -> maybe (Left s) Right (gt s))
+
+affineTraversal :: (s -> Either t a) -> (s -> b -> t) -> Traversal s t a b
+affineTraversal gt st f s = either pure ((st s <$>) . f) $ gt s
+
+traversalWith :: Traversable tr => (s -> tr a) -> (s -> tr b -> t) -> Traversal s t a b
+traversalWith gt st f s = st s <$> traverse f (gt s)
