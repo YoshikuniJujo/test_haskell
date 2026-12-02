@@ -62,7 +62,9 @@ isPlainObject = js_isPlainObject . JS.Value.toJSVal
 foreign import javascript "((v) => isPlainObject(v))"
 	js_isPlainObject :: JSVal -> Bool
 
-type Lens s t a b = forall f . Functor f => (a -> f b) -> s -> f t
+type Lens s t a b = forall f . Functor f => L f a b -> L f s t
+
+type L f a b = a -> f b
 
 lens :: (s -> a) -> (b -> s -> t) -> Lens s t a b
 lens gt st = \f s -> (`st` s) <$> f (gt s)
