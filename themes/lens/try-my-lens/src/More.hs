@@ -1,0 +1,30 @@
+{-# LANGUAGE BlockArguments #-}
+{-# LANGUAGE RankNTypes #-}
+
+module More where
+
+import Data.Functor.Identity
+import Data.Functor.Const
+
+type Lens s t a b = forall f . Functor f => (a -> f b) -> s -> f t
+
+lens :: (s -> a) -> (b -> s -> t) -> Lens s t a b
+lens gt st = \f s -> (`st` s) <$> f (gt s)
+
+get :: Lens s t a b -> s -> a
+get l = getConst . l Const
+
+set :: Lens s t a b -> b -> s -> t
+set l x = runIdentity . l (const $ Identity x)
+
+lensMaybe :: (s -> a) -> (b -> s -> t) -> (a -> Maybe b) -> s -> Maybe t
+lensMaybe = lens
+
+lensIO :: (s -> a) -> (b -> s -> t) -> (a -> IO b) -> s -> IO t
+lensIO = lens
+
+getModify :: Lens s t a b -> (a -> b) -> s -> (a, t)
+getModify l f = l \x -> (x, f x)
+
+-- getModifyToGetSet :: ((a -> b) -> s -> (a, t)) -> (s -> a, b -> s -> t)
+-- getModifyToGetSet gm = (fst . gm undefined, \b -> snd . gm (const b))
