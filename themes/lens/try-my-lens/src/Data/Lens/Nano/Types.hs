@@ -13,3 +13,9 @@ type Lens s t a b = forall p . Strong p => Optic p s t a b
 type Prism s t a b = forall p . Choice p => Optic p s t a b
 type ATrvs s t a b = forall p . (Strong p, Choice p) => Optic p s t a b
 type Trvs s t a b = forall p . Traversing p => Optic p s t a b
+
+type Iso' s a = Iso s s a a
+type Lens' s a = Lens s s a a
+type Prism' s a = Prism s s a a
+type ATrvs' s a = ATrvs s s a a
+type Trvs' s a = Trvs s s a a
