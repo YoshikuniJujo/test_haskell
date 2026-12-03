@@ -10,7 +10,7 @@ view, (^.) :: Lens s t a b -> s -> a
 view = runForget . ($ Forget id)
 (^.) = view
 
-preview, (^?) :: Prism s t a b -> s -> Maybe a
+preview, (^?) :: ATrvs s t a b -> s -> Maybe a
 preview = (getFirst .) . runForget . ($ Forget $ First . Just)
 (^?) = preview
 
