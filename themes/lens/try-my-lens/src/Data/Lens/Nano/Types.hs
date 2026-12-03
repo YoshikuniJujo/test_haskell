@@ -3,8 +3,13 @@
 
 module Data.Lens.Nano.Types where
 
-type Lens s t a b = forall f . Functor f => (a -> f b) -> s -> f t
-type Lens' s a = Lens s s a a
+import Data.Profunctor
+import Data.Profunctor.Traversing
 
-type Traversal s t a b = forall f . Applicative f => (a -> f b) -> s -> f t
-type Traversal' s a = Traversal s s a a
+type Optic p s t a b = p a b -> p s t
+
+type Iso s t a b = forall p . Profunctor p => Optic p s t a b
+type Lens s t a b = forall p . Strong p => Optic p s t a b
+type Prism s t a b = forall p . Choice p => Optic p s t a b
+type ATrvs s t a b = forall p . (Strong p, Choice p) => Optic p s t a b
+type Trvs s t a b = forall p . Traversing p => Optic p s t a b

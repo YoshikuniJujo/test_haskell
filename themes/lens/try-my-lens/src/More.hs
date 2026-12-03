@@ -3,7 +3,7 @@
 
 module More where
 
-import Control.Monad.Writer
+-- import Control.Monad.Writer
 import Data.Functor.Identity
 import Data.Functor.Const
 
@@ -30,8 +30,8 @@ getModify l f = l \x -> (x, f x)
 -- getModifyToGetSet :: ((a -> b) -> s -> (a, t)) -> (s -> a, b -> s -> t)
 -- getModifyToGetSet gm = (fst . gm undefined, \b -> snd . gm (const b))
 
-toWriter :: Monoid a => Lens s t a b -> b -> s -> (t, a)
-toWriter l y s = runWriter $ l (\x -> do tell x; pure y) s
+-- toWriter :: Monoid a => Lens s t a b -> b -> s -> (t, a)
+-- toWriter l y s = runWriter $ l (\x -> do tell x; pure y) s
 
 type Traversal s t a b = forall f . Applicative f => (a -> f b) -> s -> f t
 
