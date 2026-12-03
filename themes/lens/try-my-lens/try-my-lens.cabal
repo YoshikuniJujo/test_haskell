@@ -28,6 +28,7 @@ library
       Data.Lens.Nano.Build
       Data.Lens.Nano.Old.Build
       Data.Lens.Nano.Old.Types
+      Data.Lens.Nano.Ops
       Data.Lens.Nano.Types
       Lib
       More
