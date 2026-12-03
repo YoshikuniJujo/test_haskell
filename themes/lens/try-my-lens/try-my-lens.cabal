@@ -29,6 +29,7 @@ library
       Data.Lens.Nano.Old.Build
       Data.Lens.Nano.Old.Types
       Data.Lens.Nano.Ops
+      Data.Lens.Nano.Trials
       Data.Lens.Nano.Types
       Lib
       More
@@ -43,6 +44,7 @@ library
   build-depends:
       base >=4.7 && <5
     , profunctors
+    , tagged
   default-language: Haskell2010
 
 executable try-my-lens-exe
@@ -57,6 +59,7 @@ executable try-my-lens-exe
   build-depends:
       base >=4.7 && <5
     , profunctors
+    , tagged
     , try-my-lens
   default-language: Haskell2010
 
@@ -73,5 +76,6 @@ test-suite try-my-lens-test
   build-depends:
       base >=4.7 && <5
     , profunctors
+    , tagged
     , try-my-lens
   default-language: Haskell2010
