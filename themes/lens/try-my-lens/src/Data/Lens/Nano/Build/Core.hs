@@ -11,12 +11,10 @@ iso :: (s -> a) -> (b -> t) -> Iso s t a b
 iso = dimap
 
 lens :: (s -> a) -> (b -> s -> t) -> Lens s t a b
-lens gt st = \p -> dimap (\s -> (gt s, s)) (uncurry st) (first' p)
+lens gt st = dimap (\s -> (gt s, s)) (uncurry st) . first'
 
 prism :: (s -> Either t a) -> (b -> t) -> Prism s t a b
-prism mt bd = \p -> dimap mt (either id bd) (right' p)
+prism mt bd = dimap mt (either id bd) . right'
 
-trvs :: Traversable tr => (s -> tr a) -> (tr b -> s -> t) ->
-	Trvs s ((tr b, tr b -> s -> t), t) a b
--- trvs gt st = \p -> dimap (\s -> (gt s, s)) (uncurry st) (first' $ traverse' p)
-trvs gt st = \p -> dimap (\s -> (gt s, s)) (\(trb, s) -> ((trb, st), st trb s)) (first' $ traverse' p)
+trvs :: Traversable tr => Trvs (tr a) (tr b) a b
+trvs = traverse'
