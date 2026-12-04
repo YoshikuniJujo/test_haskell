@@ -30,8 +30,10 @@ library
       Data.Lens.Nano.Old.Build
       Data.Lens.Nano.Old.Types
       Data.Lens.Nano.Ops
+      Data.Lens.Nano.Ops.Core
       Data.Lens.Nano.Trials
       Data.Lens.Nano.Types
+      Examples
       Lib
       More
       New
