@@ -26,7 +26,6 @@ source-repository head
 library
   exposed-modules:
       Data.Lens.Nano.Build
-      Data.Lens.Nano.Build.Core
       Data.Lens.Nano.Old.Build
       Data.Lens.Nano.Old.Types
       Data.Lens.Nano.Ops

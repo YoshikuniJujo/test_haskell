@@ -3,51 +3,53 @@
 {-# LANGUAGE FlexibleInstances #-}
 {-# OPTIONS_GHC -Wall -fno-warn-tabs #-}
 
-module Data.Lens.Nano.Ops where
+module Data.Lens.Nano.Ops (
 
-import Data.Monoid
+-- * READ
+
+(^.), view, (^?), preview, (^..), toListOf,
+
+-- * WRITE
+
+(#), review, (%~), over, (.~), set,
+
+-- * OPTICS
+
+non, trvs,
+
+-- * CONVERSION
+
+from
+
+) where
+
 import Data.Profunctor
-import Data.Tagged
+import Data.Profunctor.Traversing
 import Data.Lens.Nano.Types
 import Data.Maybe
 
-view, (^.) :: Lens s t a b -> s -> a
-view = runForget . ($ Forget id)
+import Data.Lens.Nano.Ops.Core
+
+(^.) :: Lens s t a b -> s -> a
 (^.) = view
 
-review, (#) :: Prism s t a b -> b -> t
-review l b = unTagged . l $ Tagged b
+(#) :: Prism s t a b -> b -> t
 (#) = review
 
-preview, (^?) :: Trvs s t a b -> s -> Maybe a
-preview = (getFirst .) . runForget . ($ Forget $ First . Just)
+(^?) :: Trvs s t a b -> s -> Maybe a
 (^?) = preview
 
-toListOf, (^..) :: Trvs s t a b -> s -> [a]
-toListOf = runForget . ($ Forget (: []))
+(^..) :: Trvs s t a b -> s -> [a]
 (^..) = toListOf
 
-over, (%~) :: Trvs s t a b -> (a -> b) -> s -> t
-over = ($); (%~) = over
+(%~) :: Trvs s t a b -> (a -> b) -> s -> t
+(%~) = over
 
-set, (.~) :: Trvs s t a b -> b -> s -> t
-set = (. const) . ($); (.~) = set
+(.~) :: Trvs s t a b -> b -> s -> t
+(.~) = set
 
 non :: a -> Iso (Maybe a) b a b
 non d = dimap (fromMaybe d) id
 
-matching :: ATrvs s t a b -> s -> Either t a
-matching = runMatch . ($ Match Right)
-
-newtype Match a s t = Match { runMatch :: s -> Either t a }
-
-instance Profunctor (Match a) where
-	dimap f g (Match seta) = Match $ either (Left . g) Right . seta . f
-
-instance Choice (Match a) where
-	left' (Match seta) = Match
-		$ either (either (Left . Left) Right . seta) (Left . Right)
-
-instance Strong (Match a) where
-	first' (Match seta) = Match $ \(s, c) ->
-		either (Left . (, c)) Right (seta s)
+trvs :: Traversable tr => Trvs (tr a) (tr b) a b
+trvs = traverse'

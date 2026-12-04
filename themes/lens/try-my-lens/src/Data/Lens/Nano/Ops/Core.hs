@@ -1,12 +1,24 @@
-{-# LANGUAGE BlockArguments #-}
+{-# LANGUAGE BlockArguments, TupleSections #-}
 {-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE FlexibleInstances #-}
 {-# OPTIONS_GHC -Wall -fno-warn-tabs #-}
 
 module Data.Lens.Nano.Ops.Core (
-	view, matching, toListOf, review, over, set
+
+	-- * READ
+
+	view, preview, matching, toListOf,
+
+	-- * WRITE
+
+	review, over, set,
+
+	-- * CONVERSION
+
+	from
 ) where
 
+import Data.Monoid
 import Data.Profunctor
 import Data.Tagged
 import Data.Lens.Nano.Types
@@ -14,7 +26,10 @@ import Data.Lens.Nano.Types
 view :: Lens s t a b -> s -> a
 view = runForget . ($ Forget id)
 
-matching :: Prism s t a b -> s -> Either t a
+preview :: Trvs s t a b -> s -> Maybe a
+preview = (getFirst .) . runForget . ($ Forget $ First . Just)
+
+matching :: ATrvs s t a b -> s -> Either t a
 matching = runMatch . ($ Match Right)
 
 toListOf :: Trvs s t a b -> s -> [a]
@@ -37,3 +52,10 @@ instance Profunctor (Match a) where
 instance Choice (Match a) where
 	left' (Match seta) = Match
 		$ either (either (Left . Left) Right . seta) (Left . Right)
+
+instance Strong (Match a) where
+	first' (Match seta) =
+		Match $ \(s, c) -> either (Left . (, c)) Right (seta s)
+
+from :: Iso s t a b -> Iso b a t s
+from i = dimap (review i) (view i)
