@@ -27,6 +27,7 @@ library
   exposed-modules:
       Lib
       VanLaarhovenLens
+      VLPerson
   other-modules:
       Paths_try_zenn_lens
   autogen-modules:
@@ -36,6 +37,7 @@ library
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
   build-depends:
       base >=4.7 && <5
+    , text
   default-language: Haskell2010
 
 executable try-zenn-lens-exe
@@ -49,6 +51,7 @@ executable try-zenn-lens-exe
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       base >=4.7 && <5
+    , text
     , try-zenn-lens
   default-language: Haskell2010
 
@@ -64,5 +67,6 @@ test-suite try-zenn-lens-test
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       base >=4.7 && <5
+    , text
     , try-zenn-lens
   default-language: Haskell2010

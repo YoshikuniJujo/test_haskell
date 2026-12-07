@@ -15,6 +15,9 @@ vllens gt st = \fn s -> (`st` s) <$> fn (gt s)
 vlset :: VLLens s t a b -> b -> s -> t
 vlset l v = runIdentity . l (const $ Identity v)
 
+vlover :: VLLens s t a b -> (a -> b) -> s -> t
+vlover l m = runIdentity . l (Identity . m)
+
 vlview :: VLLens s t a b -> s -> a
 vlview l = getConst . l Const
 
