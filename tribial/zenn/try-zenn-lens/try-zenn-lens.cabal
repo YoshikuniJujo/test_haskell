@@ -28,6 +28,7 @@ library
       Lib
       VanLaarhovenLens
       VLPerson
+      VLLookup
   other-modules:
       Paths_try_zenn_lens
   autogen-modules:
