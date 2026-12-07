@@ -42,3 +42,8 @@ vlSample :: VLSample
 vlSample = VLSample {
 	vlSampleName = ("Tarou", "Yamada"),
 	vlSampleAge = 58 }
+
+type VLPrism s t a b = forall f . Applicative f => (a -> f b) -> s -> f t
+
+vlprism :: (s -> Either t a) -> (b -> t) -> VLPrism s t a b
+vlprism mt bd = \f -> either pure ((bd <$>) . f) . mt
