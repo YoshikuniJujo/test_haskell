@@ -47,3 +47,6 @@ type VLPrism s t a b = forall f . Applicative f => (a -> f b) -> s -> f t
 
 vlprism :: (s -> Either t a) -> (b -> t) -> VLPrism s t a b
 vlprism mt bd = \f -> either pure ((bd <$>) . f) . mt
+
+matching :: VLPrism s t a b -> s -> Either t a
+matching l = either Right Left . l Left
