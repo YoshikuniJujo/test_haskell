@@ -15,7 +15,8 @@ vllens gt st = \fn s -> (`st` s) <$> fn (gt s)
 vlset :: VLLens s t a b -> b -> s -> t
 vlset l v = runIdentity . l (const $ Identity v)
 
-vlover :: VLLens s t a b -> (a -> b) -> s -> t
+-- vlover :: VLLens s t a b -> (a -> b) -> s -> t
+vlover :: VLPrism s t a b -> (a -> b) -> s -> t
 vlover l m = runIdentity . l (Identity . m)
 
 vlview :: VLLens s t a b -> s -> a
@@ -44,6 +45,7 @@ vlSample = VLSample {
 	vlSampleAge = 58 }
 
 type VLPrism s t a b = forall f . Applicative f => (a -> f b) -> s -> f t
+type VLPrism' s a = VLPrism s s a a
 
 vlprism :: (s -> Either t a) -> (b -> t) -> VLPrism s t a b
 vlprism mt bd = \f -> either pure ((bd <$>) . f) . mt

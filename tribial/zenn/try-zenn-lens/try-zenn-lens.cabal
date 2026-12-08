@@ -28,6 +28,7 @@ library
       Gentleman
       Lib
       VanLaarhovenLens
+      VanLaarhovenLensMap
       VLLookup
       VLPerson
   other-modules:
