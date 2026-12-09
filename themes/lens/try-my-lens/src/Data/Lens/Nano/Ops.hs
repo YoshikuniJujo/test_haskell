@@ -36,7 +36,8 @@ import Data.Lens.Nano.Ops.Core
 (#) :: Prism s t a b -> b -> t
 (#) = review
 
-(^?) :: Trvs s t a b -> s -> Maybe a
+preview, (^?) :: Trvs s t a b -> s -> Maybe a
+preview l = either  (const Nothing) Just . matching l
 (^?) = preview
 
 (^..) :: Trvs s t a b -> s -> [a]
