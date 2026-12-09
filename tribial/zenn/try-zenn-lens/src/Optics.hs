@@ -12,3 +12,9 @@ type Prism' s a = Prism s s a a
 
 prism :: (s -> Either t a) -> (b -> t) -> Prism s t a b
 prism mt bd = dimap mt (either id bd) . right'
+
+-- matching :: Prism s t a b -> s -> Either t a
+-- matching = runMatch . ($ Match Right)
+
+matching :: Prism s t a b -> s -> Either t a
+matching = (either Right Left .) . runStar . ($ Star Left)
