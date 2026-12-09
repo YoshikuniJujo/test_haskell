@@ -1,0 +1,7 @@
+instance Applicative f => Choice (Star f) where
+	right' (Star f) = Star $ either (pure . Left) (fmap Right .f)
+
+class Profunctor => Choice p where
+	right' :: p a b -> p (Either c a) (Either c b)
+
+right' :: (a -> Either b) -> Eitehr c a -> f (Either c b)
