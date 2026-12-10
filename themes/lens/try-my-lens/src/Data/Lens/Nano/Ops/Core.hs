@@ -32,7 +32,7 @@ toListOf :: Trvs s t a b -> s -> [a]
 toListOf = runForget . ($ Forget (: []))
 
 review :: Prism s t a b -> b -> t
-review l b = unTagged . l $ Tagged b
+review l = unTagged . l . Tagged
 
 over :: Trvs s t a b -> (a -> b) -> s -> t
 over = ($)
