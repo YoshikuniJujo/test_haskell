@@ -1,3 +1,4 @@
+{-# LANGUAGE ImportQualifiedPost #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 {-# LANGUAGE RankNTypes #-}
 {-# OPTIONS_GHC -Wall -fno-warn-tabs #-}
@@ -6,6 +7,7 @@ module Optics where
 
 import Data.Profunctor
 import Data.Tagged
+import Data.Map qualified as Map
 
 type Optics p s t a b = p a b -> p s t
 
@@ -17,6 +19,8 @@ prism mt bd = dimap mt (either id bd) . right'
 
 matching :: Prism s t a b -> s -> Either t a
 matching = (either Right Left .) . runStar . ($ Star (Left :: a -> Either a b))
+
+matching' = (either Right Left .) . runStar . ($ Star (Left :: a -> Either a b))
 
 review :: Prism s t a b -> b -> t
 review p = unTagged . p . Tagged
@@ -30,8 +34,21 @@ lens gt st = dimap (\s -> (gt s, s)) (uncurry st) . first'
 view :: Lens s t a b -> s -> a
 view = runForget . ($ Forget id)
 
+view' = runForget . ($ Forget id)
+
 set :: Lens s t a b -> b -> s -> t
 set = (. const) . ($)
 
 over :: Lens s t a b -> (a -> b) -> s -> t
 over = ($)
+
+over' = ($)
+
+mat :: Ord k => k -> Lens' (Map.Map k v) (Maybe v)
+mat k = lens (Map.lookup k)  (maybe (Map.delete k) (Map.insert k))
+
+just :: Prism' (Maybe a) a
+just = prism (maybe (Left Nothing) Right) Just
+
+sampleMap :: Map.Map String Int
+sampleMap = Map.fromList [("foo", 123), ("bar", 456), ("baz", 789)]
