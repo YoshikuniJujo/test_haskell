@@ -10,8 +10,8 @@ import VanLaarhovenLens
 vlmat :: Ord k => k -> VLLens' (Map.Map k v) (Maybe v)
 vlmat k = vllens (Map.lookup k) (maybe (Map.delete k) (Map.insert k))
 
-sampleMap :: Map.Map String Int
-sampleMap = Map.fromList [("foo", 123), ("bar", 456), ("baz", 789)]
+vlSampleMap :: Map.Map String Int
+vlSampleMap = Map.fromList [("foo", 123), ("bar", 456), ("baz", 789)]
 
 vljust :: VLPrism' (Maybe a) a
 vljust = vlprism (maybe (Left Nothing) Right) Just

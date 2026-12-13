@@ -6,6 +6,7 @@
 module Optics where
 
 import Data.Profunctor
+import Data.Profunctor.Traversing
 import Data.Tagged
 import Data.Map qualified as Map
 
@@ -42,7 +43,14 @@ set = (. const) . ($)
 over :: Lens s t a b -> (a -> b) -> s -> t
 over = ($)
 
+over' :: Prism s t a b -> (a -> b) -> s -> t
 over' = ($)
+
+over'' :: AffTrvsl s t a b -> (a -> b) -> s -> t
+over'' = ($)
+
+over''' :: Trvsl s t a b -> (a -> b) -> s -> t
+over''' = ($)
 
 mat :: Ord k => k -> Lens' (Map.Map k v) (Maybe v)
 mat k = lens (Map.lookup k)  (maybe (Map.delete k) (Map.insert k))
@@ -52,3 +60,20 @@ just = prism (maybe (Left Nothing) Right) Just
 
 sampleMap :: Map.Map String Int
 sampleMap = Map.fromList [("foo", 123), ("bar", 456), ("baz", 789)]
+
+type AffTrvsl s t a b = forall p . (Strong p, Choice p) => p a b -> p s t
+type AffTrvsl' s a = AffTrvsl s s a a
+
+sample2 :: Map.Map String [Int]
+sample2 = Map.fromList [("foo", [12, 34, 56]), ("bar", [78, 90]), ("baz", [])]
+
+{-
+trvslList :: AffTrvsl [a] [b] a b
+trvslList = traverse'
+-}
+
+type Trvsl s t a b = forall p . Traversing p => Optics p s t a b
+type Trvsl' s a = Trvsl s s a a
+
+trvsl :: Traversable f => Trvsl (f a) (f b) a b
+trvsl = traverse'
