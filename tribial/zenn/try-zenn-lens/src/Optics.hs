@@ -8,6 +8,8 @@ module Optics where
 import Data.Profunctor
 import Data.Profunctor.Traversing
 import Data.Tagged
+import Data.Bool
+import Data.Maybe
 import Data.Map qualified as Map
 
 type Optics p s t a b = p a b -> p s t
@@ -55,7 +57,7 @@ over''' = ($)
 mat :: Ord k => k -> Lens' (Map.Map k v) (Maybe v)
 mat k = lens (Map.lookup k)  (maybe (Map.delete k) (Map.insert k))
 
-just :: Prism' (Maybe a) a
+just :: Prism (Maybe a) (Maybe b) a b
 just = prism (maybe (Left Nothing) Right) Just
 
 sampleMap :: Map.Map String Int
@@ -86,3 +88,12 @@ iso = dimap
 
 from :: Iso s t a b -> Iso b a t s
 from i = iso (review i) (view i)
+
+non :: Eq a => a -> Iso' (Maybe a) a
+non d = iso (fromMaybe d) (\x -> bool (Just x) Nothing (x == d))
+
+type Equality s t a b = forall p . Optics p s t a b
+type Equality' s a = Equality s s a a
+
+id' :: Equality a b a b
+id' = id
