@@ -7,6 +7,8 @@ module Optics where
 import Data.Profunctor
 import Data.Profunctor.Traversing
 import Data.Tagged
+import Data.Bool
+import Data.Maybe
 import Data.Map qualified as Map
 
 type Optics p s t a b = p a b -> p s t
@@ -70,3 +72,12 @@ iso = dimap
 
 from :: Iso s t a b -> Iso b a t s
 from i = iso (review i) (view i)
+
+non :: Eq a => a -> Iso' (Maybe a) a
+non n = iso (fromMaybe n) (\x -> bool (Just x) Nothing (x == n))
+
+type Equality s t a b = forall p . Optics p s t a b
+type Equality' s a = Equality s s a a
+
+id' :: Equality a b a b
+id' = id
