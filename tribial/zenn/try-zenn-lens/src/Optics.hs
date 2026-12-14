@@ -77,3 +77,12 @@ type Trvsl' s a = Trvsl s s a a
 
 trvsl :: Traversable f => Trvsl (f a) (f b) a b
 trvsl = traverse'
+
+type Iso s t a b = forall p . Profunctor p => Optics p s t a b
+type Iso' s a = Iso s s a a
+
+iso :: (s -> a) -> (b -> t) -> Iso s t a b
+iso = dimap
+
+from :: Iso s t a b -> Iso b a t s
+from i = iso (review i) (view i)

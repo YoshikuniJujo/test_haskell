@@ -32,6 +32,7 @@ library
       VanLaarhovenLensMap
       VLLookup
       VLPerson
+      Weight
   other-modules:
       Paths_try_zenn_lens
   autogen-modules:
