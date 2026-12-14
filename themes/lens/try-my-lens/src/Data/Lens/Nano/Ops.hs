@@ -15,7 +15,7 @@ module Data.Lens.Nano.Ops (
 
 -- * OPTICS
 
-non, trvs,
+id', non, trvs,
 
 -- * CONVERSION
 
@@ -26,6 +26,7 @@ from
 import Data.Profunctor
 import Data.Profunctor.Traversing
 import Data.Lens.Nano.Types
+import Data.Bool
 import Data.Maybe
 
 import Data.Lens.Nano.Ops.Core
@@ -49,8 +50,11 @@ preview l = either  (const Nothing) Just . matching l
 (.~) :: Trvs s t a b -> b -> s -> t
 (.~) = set
 
-non :: a -> Iso (Maybe a) b a b
-non d = dimap (fromMaybe d) id
+id' :: Equality a b a b
+id' = id
+
+non :: Eq a => a -> Iso' (Maybe a) a
+non d = dimap (fromMaybe d) (\x -> bool (Just x) Nothing (x == d))
 
 trvs :: Traversable tr => Trvs (tr a) (tr b) a b
 trvs = traverse'
