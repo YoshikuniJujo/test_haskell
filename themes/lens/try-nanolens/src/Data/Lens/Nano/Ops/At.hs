@@ -1,5 +1,5 @@
-{-# LANGUAGE ScopedTypeVariables #-}
-{-# LANGUAGE RankNTypes #-}
+{-# LANGUAGE ImportQualifiedPost #-}
+{-# LANGUAGE ScopedTypeVariables, RankNTypes #-}
 {-# LANGUAGE RequiredTypeArguments #-}
 {-# LANGUAGE TypeOperators #-}
 {-# LANGUAGE MultiParamTypeClasses, FlexibleInstances #-}
@@ -7,6 +7,7 @@
 
 module Data.Lens.Nano.Ops.At where
 
+import Data.Map qualified as Map
 import Data.Lens.Nano.Types
 import Data.Lens.Nano.Build
 import Data.Lens.Nano.Ops
@@ -59,3 +60,6 @@ setAtMin mn (x : xs) = mn : go x xs
 
 deleteAtMin :: [a] -> [a]
 deleteAtMin _ = []
+
+instance Ord k => At (Map.Map k v) k v where
+	getAt = Map.lookup; setAt = Map.insert; deleteAt _ = Map.delete
