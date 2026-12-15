@@ -47,6 +47,8 @@ preview l = either  (const Nothing) Just . matching l
 (%~) :: Trvs s t a b -> (a -> b) -> s -> t
 (%~) = over
 
+infixr 4 .~
+
 (.~) :: Trvs s t a b -> b -> s -> t
 (.~) = set
 
