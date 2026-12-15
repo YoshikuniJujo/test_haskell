@@ -114,7 +114,8 @@ executable try-textcontent
     -- Other library packages from which modules are imported.
     build-depends:
         base >=4.20.0.0 && < 5,
-        try-textcontent
+        try-textcontent,
+        try-nanolens
 
     -- Directories containing source files.
     hs-source-dirs:   app

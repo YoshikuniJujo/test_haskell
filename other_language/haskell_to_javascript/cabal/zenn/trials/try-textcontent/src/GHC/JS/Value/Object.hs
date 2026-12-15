@@ -1,6 +1,7 @@
 {-# LANGUAGE ImportQualifiedPost #-}
 {-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE ExistentialQuantification #-}
+{-# LANGUAGE MultiParamTypeClasses, TypeSynonymInstances, FlexibleInstances #-}
 {-# OPTIONS_GHC -Wall -fno-warn-tabs #-}
 
 module GHC.JS.Value.Object where
@@ -16,6 +17,7 @@ import Data.Maybe
 
 -- import Data.Lens.Nano.Types
 -- import Data.Lens.Nano.Build
+import Data.Lens.Nano.Ops.At
 
 
 data O = forall o . JS.Value.V o => O o
@@ -60,6 +62,15 @@ set ky v (Plain o) = Plain $ js_set o (toJSString ky) (JS.Value.toJSVal v)
 foreign import javascript "((o, k, v) => ({ ...o, [k]: v }))"
 	js_set :: JSVal -> JSVal -> JSVal -> JSVal
 
+delete :: String -> Plain -> Plain
+delete ky (Plain o) = Plain $ js_delete o (toJSString ky)
+
+instance JS.Value.V v => At Plain String v where
+	getAt = get; setAt = set; deleteAt _ = delete
+
+foreign import javascript "((o, k) => { const { [k]: _, ...rest } = o; return rest; })"
+	js_delete :: JSVal -> JSVal -> JSVal
+
 isPlainObject :: JS.Value.IsJSVal v => v -> Bool
 isPlainObject = js_isPlainObject . JS.Value.toJSVal
 
@@ -73,8 +84,8 @@ type L f a b = a -> f b
 lens :: (s -> a) -> (b -> s -> t) -> Lens s t a b
 lens gt st = \f s -> (`st` s) <$> f (gt s)
 
-at :: JS.Value.V v => String -> Lens Plain Plain (Maybe v) v
-at k = lens (get k) (set k)
+at' :: JS.Value.V v => String -> Lens Plain Plain (Maybe v) v
+at' k = lens (get k) (set k)
 
 get' :: Lens s t a b -> s -> a
 get' l = getConst . l Const
@@ -84,14 +95,14 @@ set' l x = runIdentity . l (const $ Identity x)
 
 get2 :: JS.Value.V v => String -> Plain -> Maybe v
 -- get2 k = get' $ at k
-get2 k = (^. at k)
+get2 k = (^. at' k)
 
 (^.) :: s -> Lens s t a b -> a
 (^.) s l = getConst $ l Const s
 
 set2 :: JS.Value.V b => String -> b -> Plain -> Plain
--- set2 k = set' $ at k
-set2 k v s = s & (at k) .~ v -- set' (at k) v s
+-- set2 k = set' $ at' k
+set2 k v s = s & (at' k) .~ v -- set' (at k) v s
 
 (.~) :: Lens s t a b -> b -> s -> t
 (.~) l v s = runIdentity $ l (const $ Identity v) s
