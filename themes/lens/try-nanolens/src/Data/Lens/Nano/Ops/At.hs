@@ -35,3 +35,27 @@ sampleSet = set (at "foo") (Just 321 :: Maybe Int) sampleDict
 
 sampleDelete :: [(String, Int)]
 sampleDelete = set (at "foo") (Nothing :: Maybe Int) sampleDict
+
+data Min = Min deriving Show
+
+instance Ord a => At [a] Min a where
+	getAt _ = getAtMin
+	setAt _ = setAtMin
+	deleteAt _ _ = deleteAtMin
+
+getAtMin :: Ord a => [a] -> Maybe a
+getAtMin [] = Nothing
+getAtMin xs = Just $ minimum xs
+
+setAtMin :: Ord a => a -> [a] -> [a]
+setAtMin mn [] = [mn]
+setAtMin mn (x : xs) = mn : go x xs
+	where
+	go _ [] = []
+	go n (y : ys)
+		| y < mn = go n ys
+		| n <= y = y : go n ys
+		| otherwise = n : go y ys
+
+deleteAtMin :: [a] -> [a]
+deleteAtMin _ = []
