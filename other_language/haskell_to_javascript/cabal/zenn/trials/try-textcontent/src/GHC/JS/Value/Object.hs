@@ -14,6 +14,10 @@ import Data.Function
 import Data.Maybe
 -- import Lens.Micro hiding (at, set, lens)
 
+-- import Data.Lens.Nano.Types
+-- import Data.Lens.Nano.Build
+
+
 data O = forall o . JS.Value.V o => O o
 
 instance JS.Value.IsJSVal O where toJSVal (O o) = JS.Value.toJSVal o

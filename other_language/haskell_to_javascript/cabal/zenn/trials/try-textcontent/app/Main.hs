@@ -12,6 +12,8 @@ import Control.Monad
 import Data.Function
 import Data.Maybe
 
+import CheckNanoLens
+
 -- import Lens.Micro ((.~))
 
 foreign import javascript "(() => console.log('foobar'))" foobar :: IO ()
@@ -56,3 +58,6 @@ main = do
 	JS.Value.consoleLog piyo
 	maybe (pure ()) (JS.Value.consoleLog @JS.Value.Other) $ JS.Object.get2 "piyo" piyo
 	maybe (pure ()) (JS.Value.consoleLog @Int) $ JS.Object.get2 "piyo" piyo
+	print sampleView
+	print sampleSet
+	print sampleDelete
