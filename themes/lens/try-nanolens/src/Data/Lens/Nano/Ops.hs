@@ -15,7 +15,7 @@ module Data.Lens.Nano.Ops (
 
 -- * OPTICS
 
-id', non, trvs,
+id', non, just, trvs,
 
 -- * CONVERSION
 
@@ -29,6 +29,7 @@ import Data.Lens.Nano.Types
 import Data.Bool
 import Data.Maybe
 
+import Data.Lens.Nano.Build
 import Data.Lens.Nano.Ops.Core
 
 (^.) :: Lens s t a b -> s -> a
@@ -60,3 +61,6 @@ non d = dimap (fromMaybe d) (\x -> bool (Just x) Nothing (x == d))
 
 trvs :: Traversable tr => Trvs (tr a) (tr b) a b
 trvs = traverse'
+
+just :: Prism (Maybe a) (Maybe b) a b
+just = prism (maybe (Left Nothing) Right) Just
