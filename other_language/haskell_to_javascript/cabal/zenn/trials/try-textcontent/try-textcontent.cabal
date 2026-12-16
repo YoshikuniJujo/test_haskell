@@ -73,6 +73,7 @@ library
       GHC.JS.Value.Node,
       GHC.JS.Value.Element,
       GHC.JS.Value.HtmlElement,
+      GHC.JS.Value.HtmlParagraphElement,
       CheckNanoLens
 
     js-sources:
