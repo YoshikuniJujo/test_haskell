@@ -15,7 +15,7 @@ module Data.Lens.Nano.Ops (
 
 -- * OPTICS
 
-id', non, just, trvs,
+id', def, just, trvs, Nonable(..), non,
 
 -- * CONVERSION
 
@@ -56,8 +56,13 @@ infixr 4 .~
 id' :: Equality a b a b
 id' = id
 
-non :: Eq a => a -> Iso' (Maybe a) a
-non d = dimap (fromMaybe d) (\x -> bool (Just x) Nothing (x == d))
+def :: Eq a => a -> Iso' (Maybe a) a
+def d = dimap (fromMaybe d) (\x -> bool (Just x) Nothing (x == d))
+
+class Nonable n where nothing :: n; isNon :: n -> Bool
+
+non :: Nonable a => Iso' (Maybe a) a
+non = dimap (fromMaybe nothing) (\x -> bool (Just x) Nothing (isNon x))
 
 trvs :: Traversable tr => Trvs (tr a) (tr b) a b
 trvs = traverse'
