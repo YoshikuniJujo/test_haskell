@@ -12,7 +12,10 @@ import Prelude qualified as P
 
 import GHC.JS.Prim
 import Data.Typeable qualified as Tp
+import Data.Text qualified as T
 import System.IO.Unsafe (unsafePerformIO)
+
+import Data.Lens.Nano.Ops
 
 data Some = forall v . V v => Some v
 
@@ -84,3 +87,13 @@ isString = js_isString . toJSVal
 
 foreign import javascript "(s => { console.log(typeof s === 'string'); return typeof s === 'string' })"
 	js_isString :: JSVal -> Bool
+
+instance Nonable String where
+	nothing = String ""; isNon (String s) = null s
+
+instance IsJSVal T.Text where toJSVal = toJSString . T.unpack
+instance V T.Text where
+	fromV (Some v) = case (Tp.cast v, isString v) of
+		(Just s, _) -> Just $ T.pack s
+		(_, True) -> Just . T.pack . fromJSString $ toJSVal v
+		_ -> Nothing

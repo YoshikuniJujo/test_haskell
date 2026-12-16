@@ -7,16 +7,15 @@ module Main (main) where
 import GHC.JS.Prim
 import GHC.JS.Value qualified as JS.Value
 import GHC.JS.Value.Object qualified as JS.Object
-import GHC.JS.Value.Object (at', (^.), (.~), def)
-import Control.Monad
 import Data.Function
 import Data.Maybe
+import Data.Text qualified as T
 
 import CheckNanoLens
 
 -- import Lens.Micro ((.~))
 
-import Data.Lens.Nano.Ops qualified as L
+import Data.Lens.Nano.Ops
 import Data.Lens.Nano.Ops.At
 
 foreign import javascript "(() => console.log('foobar'))" foobar :: IO ()
@@ -44,29 +43,28 @@ main = do
 	js_foo
 	print is123Plain
 	print isEmptyPlain
-	let	foo = JS.Object.empty & at' "foo" .~ "bar"
-		hoge = JS.Object.set2 "hoge" foo JS.Object.empty
-		piyo = JS.Object.set2 "piyo" (123 :: Int) JS.Object.empty
+	putStrLn "### TRY LENS ###"
+	let	foo = JS.Object.empty & at "foo" . non .~ "bar"
+		hoge =JS.Object.empty & at "hoge" . non .~ foo
+		piyo = JS.Object.empty & at "piyo" . def 0 .~ (123 :: Int)
 	JS.Value.consoleLog foo
-	maybe (pure ()) (JS.Value.consoleLog @JS.Value.String) $ foo ^. at' "foo"
-	maybe (pure ()) (JS.Value.consoleLog @JS.Value.Other) $ JS.Object.get2 "foo" foo
-	maybe (pure ()) (JS.Value.consoleLog @JS.Value.Other) $ JS.Object.get2 "baz" foo
+	JS.Value.consoleLog @JS.Value.String $ foo ^. at "foo" . non
+	JS.Value.consoleLog @T.Text $ foo ^. at "foo" . def (T.pack "")
+	JS.Value.consoleLog @JS.Value.String $ foo ^. at "baz" . non
+	maybe (pure ()) (JS.Value.consoleLog @JS.Value.Other) $ foo ^. at "baz"
+	putStrLn "HERE"
 	JS.Value.consoleLog hoge
 	JS.Value.consoleLog @JS.Value.Other
-		. fromJust . ((^. at' "foo") =<<) $ hoge ^. at' "hoge"
-	JS.Value.consoleLog @JS.Value.Other
---		. fromJust $ hoge ^. (at "hoge" . (. fromJust) . at "foo")
---		. fromJust $ hoge ^. (at "hoge" . (. fromMaybe JS.Object.empty) . at "foo")
-		. fromJust $ hoge ^. (at' "hoge" . def JS.Object.empty . at' "foo")
+		. fromJust $ hoge ^. (at "hoge" . non @JS.Object.Plain . at "foo")
 	JS.Value.consoleLog piyo
-	maybe (pure ()) (JS.Value.consoleLog @JS.Value.Other) $ JS.Object.get2 "piyo" piyo
-	maybe (pure ()) (JS.Value.consoleLog @Int) $ JS.Object.get2 "piyo" piyo
+	putStrLn "### HERE ###"
+	JS.Value.consoleLog @Int $ view (at "piyo" . def 0) piyo
 	print sampleView
 	print sampleSet
 	print sampleDelete
-	maybe (pure ()) (JS.Value.consoleLog @JS.Value.String) $ L.view (at "foo") foo
-	JS.Value.consoleLog $ L.set (at "foo") (Just "hello") foo
-	JS.Value.consoleLog $ L.set (at "happy") (Just "hello") foo
-	JS.Value.consoleLog $ L.set (at "foo") (Nothing :: Maybe String) foo
+	maybe (pure ()) (JS.Value.consoleLog @JS.Value.String) $ view (at "foo") foo
+	JS.Value.consoleLog $ set (at "foo") (Just "hello") foo
+	JS.Value.consoleLog $ set (at "happy") (Just "hello") foo
+	JS.Value.consoleLog $ set (at "foo") (Nothing :: Maybe String) foo
 	JS.Value.consoleLog hoge
 	JS.Value.consoleLog piyo

@@ -12,7 +12,7 @@ isPlainObject(v)
 
 	let baseProto = proto;
 	while (Object.getPrototypeOf(baseProto) !== null)
-		bseProto = Object.getPrototypeOf(baseProto);
+		baseProto = Object.getPrototypeOf(baseProto);
 
 	return proto === baseProto;
 }

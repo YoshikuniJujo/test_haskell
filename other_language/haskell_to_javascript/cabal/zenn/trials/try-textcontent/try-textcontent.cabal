@@ -84,6 +84,7 @@ library
     -- Other library packages from which modules are imported.
     build-depends:
       base >=4.20.0.0 && < 5,
+      text,
       try-nanolens
 
     -- Directories containing source files.
@@ -114,6 +115,7 @@ executable try-textcontent
     -- Other library packages from which modules are imported.
     build-depends:
         base >=4.20.0.0 && < 5,
+        text,
         try-textcontent,
         try-nanolens
 
