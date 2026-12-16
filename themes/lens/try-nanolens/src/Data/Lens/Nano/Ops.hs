@@ -34,8 +34,8 @@ import Data.Lens.Nano.Ops.Core
 
 infixl 8 ^.
 
-(^.) :: Lens s t a b -> s -> a
-(^.) = view
+(^.) :: s -> Lens s t a b -> a
+s ^. l = view l s
 
 (#) :: Prism s t a b -> b -> t
 (#) = review
