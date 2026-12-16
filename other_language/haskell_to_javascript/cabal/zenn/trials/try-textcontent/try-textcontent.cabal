@@ -69,6 +69,7 @@ library
     exposed-modules:
       GHC.JS.Value,
       GHC.JS.Value.Object,
+      GHC.JS.Value.EventTarget,
       CheckNanoLens
 
     js-sources:
