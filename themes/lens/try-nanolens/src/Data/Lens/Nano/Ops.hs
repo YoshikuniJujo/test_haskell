@@ -32,6 +32,8 @@ import Data.Maybe
 import Data.Lens.Nano.Build
 import Data.Lens.Nano.Ops.Core
 
+infixl 8 ^.
+
 (^.) :: Lens s t a b -> s -> a
 (^.) = view
 
