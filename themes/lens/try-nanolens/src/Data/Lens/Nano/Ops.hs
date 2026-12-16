@@ -61,6 +61,8 @@ def d = dimap (fromMaybe d) (\x -> bool (Just x) Nothing (x == d))
 
 class Nonable n where nothing :: n; isNon :: n -> Bool
 
+instance Nonable [a] where nothing = []; isNon = null
+
 non :: Nonable a => Iso' (Maybe a) a
 non = dimap (fromMaybe nothing) (\x -> bool (Just x) Nothing (isNon x))
 
