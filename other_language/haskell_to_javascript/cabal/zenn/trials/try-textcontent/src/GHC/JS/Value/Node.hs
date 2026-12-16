@@ -1,0 +1,23 @@
+{-# LANGUAGE ImportQualifiedPost #-}
+{-# LANGUAGE ExistentialQuantification #-}
+{-# OPTIONS_GHC -Wall -fno-warn-tabs #-}
+
+module GHC.JS.Value.Node where
+
+import GHC.JS.Value qualified as JS.Value
+import GHC.JS.Value.EventTarget qualified as JS.EventTarget
+import Data.Typeable (cast)
+
+data N = forall n . JS.Value.V n => N n
+
+instance JS.Value.IsJSVal N where toJSVal (N n) = JS.Value.toJSVal n
+instance JS.Value.V N where
+	toV = JS.EventTarget.toValue; fromV = JS.EventTarget.fromValue
+
+class JS.EventTarget.IsE n => IsN n
+
+toValue :: JS.Value.V n => n -> JS.Value.Some
+toValue = JS.Value.toV . N
+
+fromValue :: JS.Value.V n => JS.Value.Some -> Maybe n
+fromValue v = JS.Value.fromV v >>= \(N n) -> cast n
