@@ -71,6 +71,8 @@ library
       GHC.JS.Value.Object,
       GHC.JS.Value.EventTarget,
       GHC.JS.Value.Node,
+      GHC.JS.Value.Element,
+      GHC.JS.Value.HtmlElement,
       CheckNanoLens
 
     js-sources:
