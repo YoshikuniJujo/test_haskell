@@ -1,12 +1,14 @@
 {-# LANGUAGE ImportQualifiedPost #-}
-{-# LANGUAGE TypeApplications #-}
+{-# LANGUAGE ScopedTypeVariables, TypeApplications #-}
 {-# OPTIONS_GHC -Wall -fno-warn-tabs #-}
 
 module Main (main) where
 
 import GHC.JS.Prim
 import GHC.JS.Value qualified as JS.Value
+import GHC.JS.Value.Error qualified as JS.Error
 import GHC.JS.Value.Object qualified as JS.Object
+import Control.Exception
 import Data.Function
 import Data.Maybe
 import Data.Text qualified as T
@@ -68,3 +70,5 @@ main = do
 	JS.Value.consoleLog $ set (at "foo") (Nothing :: Maybe String) foo
 	JS.Value.consoleLog hoge
 	JS.Value.consoleLog piyo
+	catch (throwIO =<< JS.Error.newDummy) (\(e :: JS.Error.E) -> JS.Value.consoleLog e)
+	putStrLn "END"
