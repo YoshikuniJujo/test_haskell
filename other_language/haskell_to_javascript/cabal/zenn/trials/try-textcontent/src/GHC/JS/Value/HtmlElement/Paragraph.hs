@@ -2,7 +2,7 @@
 {-# LANGUAGE ExistentialQuantification #-}
 {-# OPTIONS_GHC -Wall -fno-warn-tabs #-}
 
-module GHC.JS.Value.HtmlParagraphElement where
+module GHC.JS.Value.HtmlElement.Paragraph where
 
 import GHC.JS.Prim
 import GHC.JS.Value qualified as JS.Value

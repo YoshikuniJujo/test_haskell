@@ -12,7 +12,7 @@ import GHC.JS.Value.Object qualified as JS.Object
 import GHC.JS.Value.Node qualified as JS.Node
 import GHC.JS.Value.Document qualified as JS.Document
 import GHC.JS.Value.HtmlBodyElement qualified as JS.HtmlBodyElement
-import GHC.JS.Value.HtmlParagraphElement qualified as JS.HtmlParagraphElement
+import GHC.JS.Value.HtmlElement.Paragraph qualified as JS.HtmlParagraphElement
 import GHC.JS.Value.HtmlCanvasElement qualified as JS.HtmlCanvasElement
 import Control.Exception
 import Data.Function

@@ -76,8 +76,8 @@ library
       GHC.JS.Value.Document,
       GHC.JS.Value.Element,
       GHC.JS.Value.HtmlElement,
+      GHC.JS.Value.HtmlElement.Paragraph,
       GHC.JS.Value.HtmlBodyElement,
-      GHC.JS.Value.HtmlParagraphElement,
       GHC.JS.Value.HtmlCanvasElement,
       CheckNanoLens
 
