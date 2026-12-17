@@ -13,6 +13,7 @@ import GHC.JS.Value.Node qualified as JS.Node
 import GHC.JS.Value.Document qualified as JS.Document
 import GHC.JS.Value.HtmlBodyElement qualified as JS.HtmlBodyElement
 import GHC.JS.Value.HtmlParagraphElement qualified as JS.HtmlParagraphElement
+import GHC.JS.Value.HtmlCanvasElement qualified as JS.HtmlCanvasElement
 import Control.Exception
 import Data.Function
 import Data.Maybe
@@ -89,5 +90,7 @@ main = do
 			JS.Value.consoleLog p
 			JS.Node.appendChild b p
 			JS.Node.setTextContent p "Hello, JavaScript backend"
+			cvs <- JS.HtmlCanvasElement.new JS.Document.d
+			JS.Node.appendChild b cvs
 		`catch` (\(e :: JSException) -> print (displayException e))
 	putStrLn "TRUE END"
