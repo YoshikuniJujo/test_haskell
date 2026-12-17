@@ -80,7 +80,8 @@ library
 
     js-sources:
       js/foo.js,
-      js/tools.js
+      js/tools.js,
+      js/error.js
 
     -- Modules included in this library but not exported.
     -- other-modules:
