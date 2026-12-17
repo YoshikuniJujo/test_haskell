@@ -9,8 +9,10 @@ import GHC.JS.Value qualified as JS.Value
 import GHC.JS.Value.Symbol qualified as JS.Symbol
 import GHC.JS.Value.Error qualified as JS.Error
 import GHC.JS.Value.Object qualified as JS.Object
+import GHC.JS.Value.Node qualified as JS.Node
 import GHC.JS.Value.Document qualified as JS.Document
 import GHC.JS.Value.HtmlBodyElement qualified as JS.HtmlBodyElement
+import GHC.JS.Value.HtmlParagraphElement qualified as JS.HtmlParagraphElement
 import Control.Exception
 import Data.Function
 import Data.Maybe
@@ -82,6 +84,9 @@ main = do
 	print $ JS.Symbol.success == JS.Symbol.success
 	JS.Error.js_ohGosh `catch` \(e :: JSException) -> print (displayException e)
 	do		JS.Value.consoleLog JS.Document.d
-			JS.Value.consoleLog $ JS.HtmlBodyElement.get JS.Document.d
+			let	b = JS.HtmlBodyElement.get JS.Document.d
+			p <- JS.HtmlParagraphElement.new JS.Document.d
+			JS.Value.consoleLog p
+			JS.Node.appendChild b p
 		`catch` (\(e :: JSException) -> print (displayException e))
 	putStrLn "TRUE END"

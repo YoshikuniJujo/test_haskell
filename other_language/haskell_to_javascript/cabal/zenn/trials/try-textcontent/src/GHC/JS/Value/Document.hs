@@ -10,7 +10,7 @@ import GHC.JS.Value.Node qualified as JS.Node
 
 newtype D = D { unD :: JSVal }
 
-instance JS.Value.IsJSVal D where toJSVal (D d) = d
+instance JS.Value.IsJSVal D where toJSVal (D e) = e
 instance JS.Value.V D where
 	toV = JS.Node.toValue; fromV = JS.Node.fromValue
 
