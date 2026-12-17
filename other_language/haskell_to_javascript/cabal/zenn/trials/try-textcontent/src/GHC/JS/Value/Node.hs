@@ -33,3 +33,10 @@ appendChild n m = void
 
 foreign import javascript "((n, m) => n.appendChild(m))"
 	js_appendChild :: JSVal -> JSVal -> IO JSVal
+
+setTextContent :: IsN n => n -> String -> IO ()
+setTextContent n t =
+	void $ js_setTextContent (JS.Value.toJSVal n) (toJSString t)
+
+foreign import javascript "((n, t) => n.textContent = t)"
+	js_setTextContent :: JSVal -> JSVal -> IO JSVal

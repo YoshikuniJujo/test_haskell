@@ -88,5 +88,6 @@ main = do
 			p <- JS.HtmlParagraphElement.new JS.Document.d
 			JS.Value.consoleLog p
 			JS.Node.appendChild b p
+			JS.Node.setTextContent p "Hello, JavaScript backend"
 		`catch` (\(e :: JSException) -> print (displayException e))
 	putStrLn "TRUE END"
