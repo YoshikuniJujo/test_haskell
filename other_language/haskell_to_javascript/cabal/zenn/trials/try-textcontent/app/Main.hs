@@ -78,3 +78,5 @@ main = do
 	JS.Value.consoleLog =<< JS.Symbol.new "foobar"
 	print $ JS.Symbol.failure == JS.Symbol.success
 	print $ JS.Symbol.success == JS.Symbol.success
+	JS.Error.js_ohGosh `catch` \(e :: JSException) -> print (displayException e)
+	putStrLn "TRUE END"

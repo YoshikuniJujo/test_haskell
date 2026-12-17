@@ -21,3 +21,6 @@ foreign import javascript "(() => new Error('dummy error'))"
 
 newDummy :: IO E
 newDummy = E <$> js_newDummy
+
+foreign import javascript "(() => { throw new Error('Oh! gosh'); })"
+	js_ohGosh :: IO ()
