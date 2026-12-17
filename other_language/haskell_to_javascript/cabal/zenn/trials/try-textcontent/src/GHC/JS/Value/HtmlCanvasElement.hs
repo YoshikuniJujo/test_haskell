@@ -1,4 +1,5 @@
 {-# LANGUAGE ImportQualifiedPost #-}
+{-# LANGUAGE ViewPatterns #-}
 {-# OPTIONS_GHC -Wall -fno-warn-tabs #-}
 
 module GHC.JS.Value.HtmlCanvasElement where
@@ -31,3 +32,9 @@ new = (H <$>) . js_new . JS.Document.unD
 
 foreign import javascript "(d => d.createElement('canvas'))"
 	js_new :: JSVal -> IO JSVal
+
+setSize :: H -> Int -> Int -> IO ()
+setSize (H c) (toJSInt -> w) (toJSInt -> h) = js_setSize c w h
+
+foreign import javascript "((c, w, h) => { c.width = w; c.height = h; })"
+	js_setSize :: JSVal -> JSVal -> JSVal -> IO ()

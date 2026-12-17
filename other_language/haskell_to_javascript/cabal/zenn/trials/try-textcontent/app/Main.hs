@@ -92,5 +92,6 @@ main = do
 			JS.Node.setTextContent p "Hello, JavaScript backend"
 			cvs <- JS.HtmlCanvasElement.new JS.Document.d
 			JS.Node.appendChild b cvs
+			JS.HtmlCanvasElement.setSize cvs 640 480
 		`catch` (\(e :: JSException) -> print (displayException e))
 	putStrLn "TRUE END"
