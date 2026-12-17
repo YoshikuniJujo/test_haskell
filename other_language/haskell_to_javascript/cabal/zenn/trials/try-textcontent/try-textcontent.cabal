@@ -68,6 +68,7 @@ library
     -- Modules exported by the library.
     exposed-modules:
       GHC.JS.Value,
+      GHC.JS.Value.Symbol,
       GHC.JS.Value.Error,
       GHC.JS.Value.Object,
       GHC.JS.Value.EventTarget,

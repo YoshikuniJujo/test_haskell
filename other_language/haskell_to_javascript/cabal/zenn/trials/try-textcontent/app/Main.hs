@@ -6,6 +6,7 @@ module Main (main) where
 
 import GHC.JS.Prim
 import GHC.JS.Value qualified as JS.Value
+import GHC.JS.Value.Symbol qualified as JS.Symbol
 import GHC.JS.Value.Error qualified as JS.Error
 import GHC.JS.Value.Object qualified as JS.Object
 import Control.Exception
@@ -72,3 +73,8 @@ main = do
 	JS.Value.consoleLog piyo
 	catch (throwIO =<< JS.Error.newDummy) (\(e :: JS.Error.E) -> JS.Value.consoleLog e)
 	putStrLn "END"
+	JS.Value.consoleLog JS.Symbol.failure
+	JS.Value.consoleLog JS.Symbol.success
+	JS.Value.consoleLog =<< JS.Symbol.new "foobar"
+	print $ JS.Symbol.failure == JS.Symbol.success
+	print $ JS.Symbol.success == JS.Symbol.success
