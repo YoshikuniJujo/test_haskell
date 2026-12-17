@@ -1,11 +1,10 @@
 {-# LANGUAGE ImportQualifiedPost #-}
-{-# LANGUAGE ViewPatterns #-}
+{-# LANGUAGE ExistentialQuantification #-}
 {-# OPTIONS_GHC -Wall -fno-warn-tabs #-}
 
-module GHC.JS.Value.HtmlCanvasElement where
+module GHC.JS.Value.HtmlElement.Body where
 
 import GHC.JS.Prim
-
 import GHC.JS.Value qualified as JS.Value
 import GHC.JS.Value.Object qualified as JS.Object
 import GHC.JS.Value.EventTarget qualified as JS.EventTarget
@@ -17,7 +16,6 @@ import GHC.JS.Value.HtmlElement qualified as JS.HtmlElement
 newtype H = H { unH :: JSVal }
 
 instance JS.Value.IsJSVal H where toJSVal (H h) = h
-
 instance JS.Value.V H where
 	toV = JS.HtmlElement.toValue; fromV = JS.HtmlElement.fromValue
 
@@ -27,14 +25,7 @@ instance JS.Node.IsN H
 instance JS.Element.IsE H
 instance JS.HtmlElement.IsH H
 
-new :: JS.Document.D -> IO H
-new = (H <$>) . js_new . JS.Document.unD
+get :: JS.Document.D -> H
+get (JS.Document.D d) = H $ js_get d
 
-foreign import javascript "(d => d.createElement('canvas'))"
-	js_new :: JSVal -> IO JSVal
-
-setSize :: H -> Int -> Int -> IO ()
-setSize (H c) (toJSInt -> w) (toJSInt -> h) = js_setSize c w h
-
-foreign import javascript "((c, w, h) => { c.width = w; c.height = h; })"
-	js_setSize :: JSVal -> JSVal -> JSVal -> IO ()
+foreign import javascript "(d => d.body)" js_get :: JSVal -> JSVal

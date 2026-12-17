@@ -11,9 +11,9 @@ import GHC.JS.Value.Error qualified as JS.Error
 import GHC.JS.Value.Object qualified as JS.Object
 import GHC.JS.Value.Node qualified as JS.Node
 import GHC.JS.Value.Document qualified as JS.Document
-import GHC.JS.Value.HtmlBodyElement qualified as JS.HtmlBodyElement
+import GHC.JS.Value.HtmlElement.Body qualified as JS.HtmlBodyElement
 import GHC.JS.Value.HtmlElement.Paragraph qualified as JS.HtmlParagraphElement
-import GHC.JS.Value.HtmlCanvasElement qualified as JS.HtmlCanvasElement
+import GHC.JS.Value.HtmlElement.Canvas qualified as JS.HtmlCanvasElement
 import Control.Exception
 import Data.Function
 import Data.Maybe
