@@ -104,5 +104,7 @@ main = do
 			CanvasRect.fill ctx 50 50 200 200
 			JS.EventTarget.onPointerDown cvs \x y -> print (x, y) >> hFlush stdout
 			JS.Value.consoleLog ctx
+			(cw, ch) <- JS.HtmlCanvasElement.getSize cvs
+			CanvasRect.stroke ctx 0 0 (fromIntegral cw) (fromIntegral ch)
 		`catch` (\(e :: JSException) -> print (displayException e))
 	putStrLn "TRUE END"

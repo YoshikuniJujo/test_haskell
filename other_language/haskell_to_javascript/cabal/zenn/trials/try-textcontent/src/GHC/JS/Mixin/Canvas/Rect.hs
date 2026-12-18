@@ -15,3 +15,10 @@ fill (JS.Value.toJSVal -> c) = js_fill c
 
 foreign import javascript "((c, x, y, w, h) => c.fillRect(x, y, w, h))"
 	js_fill :: JSVal -> Double -> Double -> Double -> Double -> IO ()
+
+stroke :: (JS.Value.IsJSVal c, R c) =>
+	c -> Double -> Double -> Double -> Double -> IO ()
+stroke (JS.Value.toJSVal -> c) = js_stroke c
+
+foreign import javascript "((c, x, y, w, h) => c.strokeRect(x, y, w, h))"
+	js_stroke :: JSVal -> Double -> Double -> Double -> Double -> IO ()
