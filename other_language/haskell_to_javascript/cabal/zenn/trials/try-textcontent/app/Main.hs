@@ -109,7 +109,7 @@ main = do
 			(cw, ch) <- JS.HtmlCanvasElement.getSize cvs
 			CanvasRect.stroke ctx 0 0 (fromIntegral cw) (fromIntegral ch)
 			CanvasFillStrokeStyles.setFillRgb ctx 0xff 0 0
-			fix \go -> JS.Window.requestAnimationFrame $ \t -> do
+			fix \go -> JS.Window.requestAnimationFrame JS.Window.w $ \t -> do
 				CanvasRect.fill ctx 50 400 (t / 200) 20
 				go
 				pure ()
