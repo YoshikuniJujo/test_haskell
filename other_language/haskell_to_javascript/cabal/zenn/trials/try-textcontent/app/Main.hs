@@ -20,6 +20,7 @@ import GHC.JS.Value.HtmlElement.Canvas qualified as JS.HtmlCanvasElement
 import GHC.JS.Value.HtmlElement.Canvas.Rendering2d qualified as JS.Canvas.Rendering2d
 import GHC.JS.Mixin.Canvas.Rect qualified as CanvasRect
 import GHC.JS.Mixin.Canvas.FillStrokeStyles qualified as CanvasFillStrokeStyles
+import GHC.JS.Mixin.WindowOrWorkerGlobalScope qualified as WindowOrWorkerGlobalScope
 import Control.Exception
 import Data.Function
 import Data.Maybe
@@ -113,6 +114,8 @@ main = do
 				CanvasRect.fill ctx 50 400 (t / 200) 20
 				go
 				pure ()
+			WindowOrWorkerGlobalScope.setInterval
+				JS.Window.w (putStrLn "foobar" >> hFlush stdout) 2000
 			pure ()
 		`catch` (\(e :: JSException) -> print (displayException e))
 	putStrLn "TRUE END"
