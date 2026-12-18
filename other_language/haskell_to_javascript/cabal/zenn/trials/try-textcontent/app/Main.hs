@@ -119,6 +119,7 @@ main = do
 			CanvasDrawPath.beginPath ctx
 			CanvasPath.arc ctx 350 350 50 0 (2 * pi) False
 			CanvasDrawPath.fill ctx
+			CanvasFillStrokeStyles.setFillRgb ctx 0xef 0xef 0
 			fix \go -> JS.Window.requestAnimationFrame JS.Window.w $ \t -> do
 				CanvasRect.clear ctx 1 400 (fromIntegral cw - 2) 20
 				CanvasRect.fill ctx 50 400 (250 * (1 - cos (t / 1000))) 20
