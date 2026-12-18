@@ -19,6 +19,7 @@ import GHC.JS.Value.HtmlElement.Paragraph qualified as JS.HtmlParagraphElement
 import GHC.JS.Value.HtmlElement.Canvas qualified as JS.HtmlCanvasElement
 import GHC.JS.Value.HtmlElement.Canvas.Rendering2d qualified as JS.Canvas.Rendering2d
 import GHC.JS.Mixin.Canvas.Rect qualified as CanvasRect
+import GHC.JS.Mixin.Canvas.FillStrokeStyles qualified as CanvasFillStrokeStyles
 import Control.Exception
 import Data.Function
 import Data.Maybe
@@ -107,6 +108,7 @@ main = do
 			JS.Value.consoleLog ctx
 			(cw, ch) <- JS.HtmlCanvasElement.getSize cvs
 			CanvasRect.stroke ctx 0 0 (fromIntegral cw) (fromIntegral ch)
+			CanvasFillStrokeStyles.setFillRgb ctx 0xff 0 0
 			fix \go -> JS.Window.requestAnimationFrame $ \t -> do
 				CanvasRect.fill ctx 50 400 (t / 200) 20
 				go
