@@ -120,7 +120,8 @@ main = do
 			CanvasPath.arc ctx 350 350 50 0 (2 * pi) False
 			CanvasDrawPath.fill ctx
 			fix \go -> JS.Window.requestAnimationFrame JS.Window.w $ \t -> do
-				CanvasRect.fill ctx 50 400 (t / 200) 20
+				CanvasRect.clear ctx 1 400 (fromIntegral cw - 2) 20
+				CanvasRect.fill ctx 50 400 (250 * (1 - cos (t / 1000))) 20
 				go
 				pure ()
 			WindowOrWorkerGlobalScope.setInterval
