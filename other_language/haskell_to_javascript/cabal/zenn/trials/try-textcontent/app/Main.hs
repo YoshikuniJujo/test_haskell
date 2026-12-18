@@ -1,4 +1,5 @@
 {-# LANGUAGE ImportQualifiedPost #-}
+{-# LANGUAGE BlockArguments #-}
 {-# LANGUAGE ScopedTypeVariables, TypeApplications #-}
 {-# OPTIONS_GHC -Wall -fno-warn-tabs #-}
 
@@ -11,6 +12,7 @@ import GHC.JS.Value.Error qualified as JS.Error
 import GHC.JS.Value.Object qualified as JS.Object
 import GHC.JS.Value.Node qualified as JS.Node
 import GHC.JS.Value.Document qualified as JS.Document
+import GHC.JS.Value.EventTarget qualified as JS.EventTarget
 import GHC.JS.Value.HtmlElement.Body qualified as JS.HtmlBodyElement
 import GHC.JS.Value.HtmlElement.Paragraph qualified as JS.HtmlParagraphElement
 import GHC.JS.Value.HtmlElement.Canvas qualified as JS.HtmlCanvasElement
@@ -22,6 +24,8 @@ import Data.Maybe
 import Data.Text qualified as T
 
 import CheckNanoLens
+
+import System.IO
 
 -- import Lens.Micro ((.~))
 
@@ -98,6 +102,7 @@ main = do
 			ctx <- maybe (error "no 2D context") id
 				<$> JS.Canvas.Rendering2d.getContext cvs
 			CanvasRect.fill ctx 50 50 200 200
+			JS.EventTarget.onPointerDown cvs \x y -> print (x, y) >> hFlush stdout
 			JS.Value.consoleLog ctx
 		`catch` (\(e :: JSException) -> print (displayException e))
 	putStrLn "TRUE END"
