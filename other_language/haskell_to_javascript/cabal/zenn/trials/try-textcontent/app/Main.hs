@@ -13,6 +13,7 @@ import GHC.JS.Value.Object qualified as JS.Object
 import GHC.JS.Value.Node qualified as JS.Node
 import GHC.JS.Value.Document qualified as JS.Document
 import GHC.JS.Value.EventTarget qualified as JS.EventTarget
+import GHC.JS.Value.Window qualified as JS.Window
 import GHC.JS.Value.HtmlElement.Body qualified as JS.HtmlBodyElement
 import GHC.JS.Value.HtmlElement.Paragraph qualified as JS.HtmlParagraphElement
 import GHC.JS.Value.HtmlElement.Canvas qualified as JS.HtmlCanvasElement
@@ -106,5 +107,10 @@ main = do
 			JS.Value.consoleLog ctx
 			(cw, ch) <- JS.HtmlCanvasElement.getSize cvs
 			CanvasRect.stroke ctx 0 0 (fromIntegral cw) (fromIntegral ch)
+			fix \go -> JS.Window.requestAnimationFrame $ \t -> do
+				CanvasRect.fill ctx 50 400 (t / 200) 20
+				go
+				pure ()
+			pure ()
 		`catch` (\(e :: JSException) -> print (displayException e))
 	putStrLn "TRUE END"
