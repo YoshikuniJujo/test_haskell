@@ -7,6 +7,7 @@ import GHC.JS.Prim
 import GHC.JS.Value qualified as JS.Value
 import GHC.JS.Value.Object qualified as JS.Object
 import GHC.JS.Value.HtmlElement.Canvas qualified as JS.Canvas
+import GHC.JS.Mixin.Canvas.Rect qualified as CanvasRect
 import Data.Bool
 
 newtype Context = Context { unContext :: JSVal }
@@ -22,3 +23,5 @@ getContext (JS.Canvas.H cvs) = do
 
 foreign import javascript "(c => c.getContext('2d'))"
 	js_getContext :: JSVal -> IO JSVal
+
+instance CanvasRect.R Context

@@ -15,6 +15,7 @@ import GHC.JS.Value.HtmlElement.Body qualified as JS.HtmlBodyElement
 import GHC.JS.Value.HtmlElement.Paragraph qualified as JS.HtmlParagraphElement
 import GHC.JS.Value.HtmlElement.Canvas qualified as JS.HtmlCanvasElement
 import GHC.JS.Value.HtmlElement.Canvas.Rendering2d qualified as JS.Canvas.Rendering2d
+import GHC.JS.Mixin.Canvas.Rect qualified as CanvasRect
 import Control.Exception
 import Data.Function
 import Data.Maybe
@@ -94,7 +95,9 @@ main = do
 			cvs <- JS.HtmlCanvasElement.new JS.Document.d
 			JS.Node.appendChild b cvs
 			JS.HtmlCanvasElement.setSize cvs 640 480
-			maybe (pure ()) JS.Value.consoleLog
-				=<< JS.Canvas.Rendering2d.getContext cvs
+			ctx <- maybe (error "no 2D context") id
+				<$> JS.Canvas.Rendering2d.getContext cvs
+			CanvasRect.fill ctx 50 50 200 200
+			JS.Value.consoleLog ctx
 		`catch` (\(e :: JSException) -> print (displayException e))
 	putStrLn "TRUE END"
