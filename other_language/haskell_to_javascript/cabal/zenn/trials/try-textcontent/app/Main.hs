@@ -18,8 +18,10 @@ import GHC.JS.Value.HtmlElement.Body qualified as JS.HtmlBodyElement
 import GHC.JS.Value.HtmlElement.Paragraph qualified as JS.HtmlParagraphElement
 import GHC.JS.Value.HtmlElement.Canvas qualified as JS.HtmlCanvasElement
 import GHC.JS.Value.HtmlElement.Canvas.Rendering2d qualified as JS.Canvas.Rendering2d
-import GHC.JS.Mixin.Canvas.Rect qualified as CanvasRect
 import GHC.JS.Mixin.Canvas.FillStrokeStyles qualified as CanvasFillStrokeStyles
+import GHC.JS.Mixin.Canvas.Path qualified as CanvasPath
+import GHC.JS.Mixin.Canvas.DrawPath qualified as CanvasDrawPath
+import GHC.JS.Mixin.Canvas.Rect qualified as CanvasRect
 import GHC.JS.Mixin.WindowOrWorkerGlobalScope qualified as WindowOrWorkerGlobalScope
 import Control.Exception
 import Data.Function
@@ -110,6 +112,13 @@ main = do
 			(cw, ch) <- JS.HtmlCanvasElement.getSize cvs
 			CanvasRect.stroke ctx 0 0 (fromIntegral cw) (fromIntegral ch)
 			CanvasFillStrokeStyles.setFillRgb ctx 0xff 0 0
+			CanvasDrawPath.beginPath ctx
+			CanvasPath.rect ctx 100 100 200 200
+			CanvasDrawPath.fill ctx
+			CanvasFillStrokeStyles.setFillRgb ctx 0 0x7f 0
+			CanvasDrawPath.beginPath ctx
+			CanvasPath.arc ctx 350 350 50 0 (2 * pi) False
+			CanvasDrawPath.fill ctx
 			fix \go -> JS.Window.requestAnimationFrame JS.Window.w $ \t -> do
 				CanvasRect.fill ctx 50 400 (t / 200) 20
 				go

@@ -82,6 +82,8 @@ library
       GHC.JS.Value.HtmlElement.Canvas,
       GHC.JS.Value.HtmlElement.Canvas.Rendering2d,
       GHC.JS.Mixin.WindowOrWorkerGlobalScope,
+      GHC.JS.Mixin.Canvas.Path,
+      GHC.JS.Mixin.Canvas.DrawPath,
       GHC.JS.Mixin.Canvas.FillStrokeStyles,
       GHC.JS.Mixin.Canvas.Rect,
       CheckNanoLens
