@@ -100,10 +100,10 @@ drawBalls :: JS.CanvasRendering2d.Context -> Double -> Double -> Double -> TVar 
 drawBalls ctx w h t vbs = do
 	bs <- atomically $ readTVar vbs
 	CanvasDrawPath.beginPath ctx
-	CanvasRect.clear ctx 0 0 w h
 	for_ bs \b -> do
 		let	(x, my) = ballPos t b
 		drawBallAt  ctx h x (fromMaybe 0 my)
+	CanvasRect.clear ctx 0 0 w h
 	CanvasDrawPath.fill ctx
 
 isAlive :: Double -> Ball -> Bool
