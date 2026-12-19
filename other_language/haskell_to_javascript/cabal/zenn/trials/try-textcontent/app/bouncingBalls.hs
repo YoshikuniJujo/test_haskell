@@ -17,6 +17,7 @@ import GHC.JS.Value.HtmlElement.Body qualified as JS.Body
 import GHC.JS.Value.HtmlElement.Paragraph qualified as JS.Paragraph
 import GHC.JS.Value.HtmlElement.Canvas qualified as JS.Canvas
 import GHC.JS.Value.HtmlElement.Canvas.Rendering2d qualified as JS.CanvasRendering2d
+import GHC.JS.Mixin.WindowOrWorkerGlobalScope qualified as JS.Window
 import GHC.JS.Mixin.Canvas.FillStrokeStyles qualified as CanvasFillStrokeStyles
 import GHC.JS.Mixin.Canvas.Path qualified as CanvasPath
 import GHC.JS.Mixin.Canvas.DrawPath qualified as CanvasDrawPath
@@ -73,6 +74,9 @@ realMain bs = do
 	fix \go -> void $ JS.Window.requestAnimationFrame JS.Window.w $ \t -> do
 		drawBalls ctx w h t bs
 		go
+	flip (JS.Window.setInterval JS.Window.w) 2000
+		$ atomically . modifyTVar bs . filter . isAlive =<< JS.Performance.now JS.Performance.p
+	pure ()
 
 onSpawnBall :: JS.Canvas.H -> Double -> (Ball -> IO ()) -> IO ()
 onSpawnBall cvs sz f = do
@@ -101,3 +105,6 @@ drawBalls ctx w h t vbs = do
 		let	(x, my) = ballPos t b
 		drawBallAt  ctx h x (fromMaybe 0 my)
 	CanvasDrawPath.fill ctx
+
+isAlive :: Double -> Ball -> Bool
+isAlive t b = isJust . snd $ ballPos t b
