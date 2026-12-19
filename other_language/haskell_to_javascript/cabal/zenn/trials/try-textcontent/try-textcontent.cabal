@@ -125,7 +125,7 @@ executable try-textcontent
     main-is:          Main.hs
 
     -- Modules included in this executable, other than Main.
-    -- other-modules:
+    other-modules: CalcBall
 
     -- LANGUAGE extensions used by modules in this package.
     -- other-extensions:
@@ -154,6 +154,9 @@ executable bouncingBalls
     main-is: bouncingBalls.hs
     build-depends:
         base >=4.20.0.0 && < 5,
+        stm,
+        try-textcontent
+    other-modules: CalcBall
     hs-source-dirs: app
     default-language: Haskell2010
 
