@@ -24,3 +24,9 @@ foreign import javascript
 	"((c, x, y, r, sa, ea, ccw) => c.arc(x, y, r, sa, ea, ccw))"
 	js_arc :: JSVal ->
 		Double -> Double -> Double -> Double -> Double -> Bool -> IO ()
+
+moveTo :: (JS.Value.IsJSVal c, P c) => c -> Double -> Double -> IO ()
+moveTo (JS.Value.toJSVal -> c) = js_moveTo c
+
+foreign import javascript "((c, x, y) => c.moveTo(x, y))"
+	js_moveTo :: JSVal -> Double -> Double -> IO ()

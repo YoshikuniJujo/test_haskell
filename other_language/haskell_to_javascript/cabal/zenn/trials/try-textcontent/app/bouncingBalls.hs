@@ -17,6 +17,7 @@ import GHC.JS.Value.HtmlElement.Body qualified as JS.Body
 import GHC.JS.Value.HtmlElement.Paragraph qualified as JS.Paragraph
 import GHC.JS.Value.HtmlElement.Canvas qualified as JS.Canvas
 import GHC.JS.Value.HtmlElement.Canvas.Rendering2d qualified as JS.CanvasRendering2d
+import GHC.JS.Mixin.Canvas.FillStrokeStyles qualified as CanvasFillStrokeStyles
 import GHC.JS.Mixin.Canvas.Path qualified as CanvasPath
 import GHC.JS.Mixin.Canvas.DrawPath qualified as CanvasDrawPath
 import GHC.JS.Mixin.Canvas.Rect qualified as CanvasRect
@@ -61,6 +62,7 @@ realMain bs = do
 	(cvs, w, h) <- initialize
 	ctx <- maybe (error "no 2D context") id
 		<$> JS.CanvasRendering2d.getContext cvs
+	CanvasFillStrokeStyles.setFillRgb ctx 0xff 0 0
 	drawFrame ctx w h
 	drawBallAt ctx h 0 0
 	CanvasDrawPath.fill ctx
@@ -83,7 +85,9 @@ drawFrame :: JS.CanvasRendering2d.Context -> Double -> Double -> IO ()
 drawFrame ctx w h = CanvasRect.stroke ctx 0 0 w h
 
 drawBallAt :: JS.CanvasRendering2d.Context -> Double -> Double -> Double -> IO ()
-drawBallAt c h x y = drawCircle c x (h - y - 10) 10
+drawBallAt c h x y = do
+	CanvasPath.moveTo c (x + 10) y
+	drawCircle c x (h - y - 10) 10
 
 drawCircle :: JS.CanvasRendering2d.Context -> Double -> Double -> Double -> IO ()
 drawCircle c x y r = CanvasPath.arc c x y r 0 (2 * pi) False
@@ -91,9 +95,9 @@ drawCircle c x y r = CanvasPath.arc c x y r 0 (2 * pi) False
 drawBalls :: JS.CanvasRendering2d.Context -> Double -> Double -> Double -> TVar Balls -> IO ()
 drawBalls ctx w h t vbs = do
 	bs <- atomically $ readTVar vbs
+	CanvasDrawPath.beginPath ctx
 	CanvasRect.clear ctx 0 0 w h
 	for_ bs \b -> do
 		let	(x, my) = ballPos t b
-		CanvasDrawPath.beginPath ctx
 		drawBallAt  ctx h x (fromMaybe 0 my)
-		CanvasDrawPath.fill ctx
+	CanvasDrawPath.fill ctx
