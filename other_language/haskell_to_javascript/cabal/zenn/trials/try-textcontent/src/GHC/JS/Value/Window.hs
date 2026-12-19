@@ -5,6 +5,7 @@ module GHC.JS.Value.Window where
 
 import GHC.JS.Prim
 import GHC.JS.Foreign.Callback
+import GHC.JS.Types
 import GHC.JS.Value qualified as JS.Value
 import GHC.JS.Value.EventTarget qualified as JS.EventTarget
 import GHC.JS.Mixin.WindowOrWorkerGlobalScope qualified as WindowOrWorkerGlobalScope
@@ -24,8 +25,6 @@ w :: W
 w = W js_window
 
 foreign import javascript "(() => window)" js_window :: JSVal
-
-type DOMHighResTimeStamp = Double
 
 requestAnimationFrame :: W -> (DOMHighResTimeStamp -> IO ()) -> IO Int32
 requestAnimationFrame (W v) lsn =

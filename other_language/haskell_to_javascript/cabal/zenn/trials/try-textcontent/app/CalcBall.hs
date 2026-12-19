@@ -4,14 +4,16 @@ module CalcBall (ballPos) where
 
 import Control.Arrow
 
+import Types
+
 timeToHeight :: Double
 timeToHeight = - 5 * 10 ** (- 4)
 
 bounce :: Double
 bounce = 0.81
 
-ballPos :: Double -> Double -> (Double, Double) -> (Double, Maybe Double)
-ballPos t = second . getHeight . (t -)
+ballPos :: Double -> Ball -> (Double, Maybe Double)
+ballPos t = uncurry $ second . getHeight . (t -)
 
 getHeight :: Double -> Double -> Maybe Double
 getHeight t h
