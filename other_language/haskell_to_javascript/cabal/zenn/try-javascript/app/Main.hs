@@ -35,3 +35,5 @@ runBody bd = do
 	JS.Node.setTextContent p "Hello, typed JavaScript!"
 	cvs <- JS.HtmlCanvasElement.create JS.Document.d
 	JS.Node.appendChild bd cvs
+	(cw, ch) <- JS.HtmlCanvasElement.size cvs
+	print (cw, ch)

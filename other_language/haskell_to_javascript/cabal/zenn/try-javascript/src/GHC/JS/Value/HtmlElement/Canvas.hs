@@ -12,6 +12,7 @@ import GHC.JS.Value.Document qualified as JS.Document
 import GHC.JS.Value.Node qualified as JS.Node
 import GHC.JS.Value.Element qualified as JS.Element
 import GHC.JS.Value.HtmlElement qualified as JS.HtmlElement
+import Data.Word
 
 newtype C = C { unC :: JSVal }
 
@@ -27,3 +28,9 @@ create (JS.Value.toJSVal -> d) = C <$> js_create d
 
 foreign import javascript "(d => d.createElement('canvas'))"
 	js_create :: JSVal -> IO JSVal
+
+size :: C -> IO (Word32, Word32)
+size (JS.Value.toJSVal -> c) = (,) <$> js_width c <*> js_height c
+
+foreign import javascript "(c => c.width)" js_width :: JSVal -> IO Word32
+foreign import javascript "(c => c.height)" js_height :: JSVal -> IO Word32
