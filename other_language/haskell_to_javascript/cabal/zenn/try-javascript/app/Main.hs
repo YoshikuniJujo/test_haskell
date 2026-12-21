@@ -6,6 +6,7 @@ module Main (main) where
 import qualified MyLib (someFunc)
 import GHC.JS.Value qualified as JS.Value
 import GHC.JS.Value.Document qualified as JS.Document
+import GHC.JS.Value.HtmlElement.Body qualified as JS.HtmlBodyElement
 
 main :: IO ()
 main = do
@@ -21,4 +22,5 @@ main = do
 
 realMain :: IO ()
 realMain = do
-	JS.Value.consoleLog JS.Document.d
+	mbd <- JS.HtmlBodyElement.b JS.Document.d
+	maybe (putStrLn "no <body>") JS.Value.consoleLog mbd
