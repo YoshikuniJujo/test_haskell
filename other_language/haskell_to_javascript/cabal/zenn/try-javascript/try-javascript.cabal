@@ -75,7 +75,8 @@ library
       GHC.JS.Value.Node,
       GHC.JS.Value.Element,
       GHC.JS.Value.HtmlElement,
-      GHC.JS.Value.HtmlElement.Body
+      GHC.JS.Value.HtmlElement.Body,
+      GHC.JS.Value.HtmlElement.Paragraph
 
     -- Modules included in this library but not exported.
     -- other-modules:

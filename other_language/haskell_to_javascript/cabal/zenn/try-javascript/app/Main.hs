@@ -7,6 +7,8 @@ import qualified MyLib (someFunc)
 import GHC.JS.Value qualified as JS.Value
 import GHC.JS.Value.Document qualified as JS.Document
 import GHC.JS.Value.HtmlElement.Body qualified as JS.HtmlBodyElement
+import GHC.JS.Value.HtmlElement.Paragraph qualified as JS.HtmlParagraphElement
+import GHC.JS.Value.Node qualified as JS.Node
 
 main :: IO ()
 main = do
@@ -23,4 +25,10 @@ main = do
 realMain :: IO ()
 realMain = do
 	mbd <- JS.HtmlBodyElement.b JS.Document.d
-	maybe (putStrLn "no <body>") JS.Value.consoleLog mbd
+	maybe (putStrLn "no <body>") runBody mbd
+
+runBody :: JS.HtmlBodyElement.B -> IO ()
+runBody bd = do
+	p <- JS.HtmlParagraphElement.create JS.Document.d
+	JS.Node.appendChild bd p
+	JS.Node.setTextContent p "Hello, typed JavaScript!"
