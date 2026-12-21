@@ -69,7 +69,9 @@ library
     exposed-modules:
       MyLib,
       GHC.JS.Value,
-      GHC.JS.Value.Object
+      GHC.JS.Value.Object,
+      GHC.JS.Value.EventTarget,
+      GHC.JS.Value.Document
 
     -- Modules included in this library but not exported.
     -- other-modules:
