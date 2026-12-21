@@ -23,6 +23,10 @@ realMain :: IO ()
 realMain = do
 	let	bd = js_body js_document
 	js_consoleLog bd
+	p <- js_createParagraph js_document
+	js_consoleLog p
+	_ <- js_appendChild bd p
+	js_setTextContent p $ toJSString "This is <p> tag."
 
 foreign import javascript "console.log" js_consoleLog :: JSVal -> IO ()
 
@@ -34,3 +38,12 @@ foreign import javascript "(() => typeof document !== 'undefined')"
 
 foreign import javascript "(() => document)" js_document :: JSVal
 foreign import javascript "(d => d.body)" js_body :: JSVal -> JSVal
+
+foreign import javascript "(d => d.createElement('p'))"
+	js_createParagraph :: JSVal -> IO JSVal
+
+foreign import javascript "((b, p) => b.appendChild(p))"
+	js_appendChild :: JSVal -> JSVal -> IO JSVal
+
+foreign import javascript "((p, t) => p.textContent = t)"
+	js_setTextContent :: JSVal -> JSVal -> IO ()
