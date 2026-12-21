@@ -9,6 +9,7 @@ import GHC.JS.Value.Document qualified as JS.Document
 import GHC.JS.Value.HtmlElement.Body qualified as JS.HtmlBodyElement
 import GHC.JS.Value.HtmlElement.Paragraph qualified as JS.HtmlParagraphElement
 import GHC.JS.Value.Node qualified as JS.Node
+import GHC.JS.Value.HtmlElement.Canvas qualified as JS.HtmlCanvasElement
 
 main :: IO ()
 main = do
@@ -32,3 +33,5 @@ runBody bd = do
 	p <- JS.HtmlParagraphElement.create JS.Document.d
 	JS.Node.appendChild bd p
 	JS.Node.setTextContent p "Hello, typed JavaScript!"
+	cvs <- JS.HtmlCanvasElement.create JS.Document.d
+	JS.Node.appendChild bd cvs
