@@ -71,7 +71,8 @@ library
       GHC.JS.Value,
       GHC.JS.Value.Object,
       GHC.JS.Value.EventTarget,
-      GHC.JS.Value.Document
+      GHC.JS.Value.Document,
+      GHC.JS.Value.Node
 
     -- Modules included in this library but not exported.
     -- other-modules:
