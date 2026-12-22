@@ -36,3 +36,11 @@ foreign import javascript "(c => c.width)" js_width :: JSVal -> IO Word32
 foreign import javascript "(c => c.height)" js_height :: JSVal -> IO Word32
 
 class Context c where getContext :: C -> IO (Maybe c)
+
+setSize :: C -> Word32 -> Word32 -> IO ()
+setSize (JS.Value.toJSVal -> c) w h = js_setWidth c w >> js_setHeight c h
+
+foreign import javascript "((c, w) => c.width = w)"
+	js_setWidth :: JSVal -> Word32 -> IO ()
+foreign import javascript "((c, h) => c.height = h)"
+	js_setHeight :: JSVal -> Word32 -> IO ()

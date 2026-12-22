@@ -1,4 +1,5 @@
 {-# LANGUAGE ImportQualifiedPost #-}
+{-# LANGUAGE ViewPatterns #-}
 {-# OPTIONS_GHC -Wall -fno-warn-tabs #-}
 
 module Main (main) where
@@ -45,4 +46,7 @@ runBody bd = do
 	ctx <- fromMaybe (error "No context")
 		<$> JS.HtmlCanvasElement.getContext cvs
 	JS.Value.consoleLog (ctx :: CanvasRenderingContext2d.R)
-	CanvasRect.stroke ctx 0 0 (fromIntegral cw) (fromIntegral ch)
+	JS.HtmlCanvasElement.setSize cvs 640 480
+	(fromIntegral -> cw', fromIntegral -> ch') <-
+		JS.HtmlCanvasElement.size cvs
+	CanvasRect.stroke ctx 0 0 cw' ch'
