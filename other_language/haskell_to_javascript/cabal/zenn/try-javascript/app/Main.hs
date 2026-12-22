@@ -1,4 +1,5 @@
 {-# LANGUAGE ImportQualifiedPost #-}
+{-# LANGUAGE BlockArguments #-}
 {-# LANGUAGE ViewPatterns #-}
 {-# OPTIONS_GHC -Wall -fno-warn-tabs #-}
 
@@ -17,8 +18,13 @@ import GHC.JS.Mixin.Canvas.Rect qualified as CanvasRect
 import GHC.JS.Mixin.Canvas.FillStrokeStyles qualified as CanvasFillStrokeStyles
 import GHC.JS.Mixin.Canvas.DrawPath qualified as CanvasDrawPath
 import GHC.JS.Mixin.Canvas.Path qualified as CanvasPath
+import GHC.JS.Value.Window qualified as JS.Window
+import GHC.JS.Types
+import Data.Function
 
 import Data.Maybe
+import Types
+import CalcBall
 
 main :: IO ()
 main = do
@@ -57,3 +63,35 @@ runBody bd = do
 	CanvasDrawPath.begin ctx
 	CanvasPath.arc ctx 100 240 50 0 (2 * pi)
 	CanvasDrawPath.fill ctx
+	JS.Value.consoleLog JS.Window.w
+	fix \go -> JS.Window.requestAnimationFrame JS.Window.w \t -> do
+		drawFrame ctx t
+		go
+		pure ()
+	pure ()
+
+ball0 :: Ball
+ball0 = (0, (500, 300))
+
+drawFrame :: CanvasRenderingContext2d.R -> DomHighResTimeStamp -> IO ()
+drawFrame ctx t = case ballPos t ball0 of
+	(x, Just y) -> do
+		let	(x', y') = fromField (x, y)
+		CanvasDrawPath.begin ctx
+		CanvasPath.arc ctx x' y' ballRadius 0 (2 * pi)
+		CanvasRect.clear ctx 0 0 640 480
+		CanvasDrawPath.fill ctx
+		if y < 0 then error ("bad: " ++ show y) else pure ()
+	_ -> pure ()
+
+fieldHeight :: Double
+fieldHeight = 480
+
+ballRadius :: Double
+ballRadius = 10
+
+fromField :: Pos -> Pos
+fromField (x, y) = (x, fieldHeight - ballRadius - y)
+
+toField :: Pos -> Pos
+toField (x, y) = (x, fieldHeight - ballRadius - y)

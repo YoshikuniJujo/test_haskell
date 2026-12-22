@@ -20,3 +20,9 @@ fill (JS.Value.toJSVal -> c) = js_fill c
 
 foreign import javascript "((c, x, y, w, h) => c.fillRect(x, y, w, h))"
 	js_fill :: JSVal -> Double -> Double -> Double -> Double -> IO ()
+
+clear :: R c => c -> Double -> Double -> Double -> Double -> IO ()
+clear (JS.Value.toJSVal -> c) = js_clear c
+
+foreign import javascript "((c, x, y, w, h) => c.clearRect(x, y, w, h))"
+	js_clear :: JSVal -> Double -> Double -> Double -> Double -> IO ()

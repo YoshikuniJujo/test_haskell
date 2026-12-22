@@ -82,7 +82,9 @@ library
       GHC.JS.Mixin.Canvas.Rect,
       GHC.JS.Mixin.Canvas.FillStrokeStyles,
       GHC.JS.Mixin.Canvas.DrawPath,
-      GHC.JS.Mixin.Canvas.Path
+      GHC.JS.Mixin.Canvas.Path,
+      GHC.JS.Value.Window,
+      GHC.JS.Types
 
     -- Modules included in this library but not exported.
     -- other-modules:
