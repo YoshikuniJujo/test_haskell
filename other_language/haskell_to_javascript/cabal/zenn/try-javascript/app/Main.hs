@@ -12,6 +12,9 @@ import GHC.JS.Value.Node qualified as JS.Node
 import GHC.JS.Value.HtmlElement.Canvas qualified as JS.HtmlCanvasElement
 import GHC.JS.Value.HtmlElement.Canvas.RenderingContext2d
 	qualified as CanvasRenderingContext2d
+import GHC.JS.Mixin.Canvas.Rect qualified as CanvasRect
+
+import Data.Maybe
 
 main :: IO ()
 main = do
@@ -39,5 +42,7 @@ runBody bd = do
 	JS.Node.appendChild bd cvs
 	(cw, ch) <- JS.HtmlCanvasElement.size cvs
 	print (cw, ch)
-	ctx <- JS.HtmlCanvasElement.getContext cvs
-	maybe (error "No context") JS.Value.consoleLog (ctx :: Maybe CanvasRenderingContext2d.R)
+	ctx <- fromMaybe (error "No context")
+		<$> JS.HtmlCanvasElement.getContext cvs
+	JS.Value.consoleLog (ctx :: CanvasRenderingContext2d.R)
+	CanvasRect.stroke ctx 0 0 (fromIntegral cw) (fromIntegral ch)
