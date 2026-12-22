@@ -34,3 +34,5 @@ size (JS.Value.toJSVal -> c) = (,) <$> js_width c <*> js_height c
 
 foreign import javascript "(c => c.width)" js_width :: JSVal -> IO Word32
 foreign import javascript "(c => c.height)" js_height :: JSVal -> IO Word32
+
+class Context c where getContext :: C -> IO (Maybe c)
