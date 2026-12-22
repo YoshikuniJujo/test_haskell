@@ -84,7 +84,8 @@ library
       GHC.JS.Mixin.Canvas.DrawPath,
       GHC.JS.Mixin.Canvas.Path,
       GHC.JS.Value.Window,
-      GHC.JS.Types
+      GHC.JS.Types,
+      GHC.JS.Value.Performance
 
     -- Modules included in this library but not exported.
     -- other-modules:
@@ -123,7 +124,8 @@ executable try-javascript
     -- Other library packages from which modules are imported.
     build-depends:
         base ^>=4.21.0.0,
-        try-javascript
+        try-javascript,
+        stm
 
     -- Directories containing source files.
     hs-source-dirs:   app

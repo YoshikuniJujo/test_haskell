@@ -26,6 +26,11 @@ import Data.Maybe
 import Types
 import CalcBall
 
+import Control.Concurrent.STM
+import GHC.JS.Value.Performance qualified as JS.Performance
+import GHC.JS.Value.EventTarget qualified as JS.EventTarget
+import Data.Foldable
+
 main :: IO ()
 main = do
   putStrLn "Hello, Haskell!"
@@ -64,25 +69,38 @@ runBody bd = do
 	CanvasPath.arc ctx 100 240 50 0 (2 * pi)
 	CanvasDrawPath.fill ctx
 	JS.Value.consoleLog JS.Window.w
+	bs <- atomically $ newTVar []
 	fix \go -> JS.Window.requestAnimationFrame JS.Window.w \t -> do
-		drawFrame ctx t
+		drawFrame ctx bs t
 		go
 		pure ()
+	JS.EventTarget.onPointerDown cvs \x y -> do
+		let	pos@(x', y') = toField (x, y)
+		JS.Value.consoleLog y
+		JS.Value.consoleLog y'
+		t <- JS.Performance.now JS.Performance.p
+		atomically $ modifyTVar bs ((t, pos) :)
+		JS.Value.consoleLog t
+		JS.Value.consoleLog . map (snd . snd) =<< atomically (readTVar bs)
 	pure ()
 
 ball0 :: Ball
 ball0 = (0, (500, 300))
 
-drawFrame :: CanvasRenderingContext2d.R -> DomHighResTimeStamp -> IO ()
-drawFrame ctx t = case ballPos t ball0 of
-	(x, Just y) -> do
-		let	(x', y') = fromField (x, y)
-		CanvasDrawPath.begin ctx
-		CanvasPath.arc ctx x' y' ballRadius 0 (2 * pi)
-		CanvasRect.clear ctx 0 0 640 480
-		CanvasDrawPath.fill ctx
-		if y < 0 then error ("bad: " ++ show y) else pure ()
-	_ -> pure ()
+drawFrame :: CanvasRenderingContext2d.R -> TVar Balls -> DomHighResTimeStamp -> IO ()
+drawFrame ctx tbs t = do
+	bs <- atomically $ readTVar tbs
+	CanvasRect.clear ctx 0 0 640 480
+	for_ bs \b -> case ballPos t b of
+		(x, Just y) -> do
+			let	(x', y') = fromField (x, y)
+--			JS.Value.consoleLog y
+			CanvasDrawPath.begin ctx
+--			JS.Value.consoleLog y'
+			CanvasPath.arc ctx x' y' ballRadius 0 (2 * pi)
+			CanvasDrawPath.fill ctx
+			if y < 0 then error ("bad: " ++ show y) else pure ()
+		_ -> pure ()
 
 fieldHeight :: Double
 fieldHeight = 480
