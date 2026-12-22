@@ -80,7 +80,9 @@ library
       GHC.JS.Value.HtmlElement.Canvas,
       GHC.JS.Value.HtmlElement.Canvas.RenderingContext2d,
       GHC.JS.Mixin.Canvas.Rect,
-      GHC.JS.Mixin.Canvas.FillStrokeStyles
+      GHC.JS.Mixin.Canvas.FillStrokeStyles,
+      GHC.JS.Mixin.Canvas.DrawPath,
+      GHC.JS.Mixin.Canvas.Path
 
     -- Modules included in this library but not exported.
     -- other-modules:

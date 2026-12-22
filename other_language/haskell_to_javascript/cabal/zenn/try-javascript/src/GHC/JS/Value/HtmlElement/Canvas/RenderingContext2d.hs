@@ -11,6 +11,8 @@ import GHC.JS.Value.Object qualified as JS.Object
 import GHC.JS.Value.HtmlElement.Canvas qualified as JS.HtmlCanvasElement
 import GHC.JS.Mixin.Canvas.Rect qualified as CanvasRect
 import GHC.JS.Mixin.Canvas.FillStrokeStyles qualified as CanvasFillStrokeStyles
+import GHC.JS.Mixin.Canvas.DrawPath qualified as CanvasDrawPath
+import GHC.JS.Mixin.Canvas.Path qualified as CanvasPath
 
 newtype R = R { unR :: JSVal }
 
@@ -28,3 +30,6 @@ foreign import javascript "(c => c.getContext('2d'))"
 instance CanvasRect.R R
 
 instance CanvasFillStrokeStyles.F R
+
+instance CanvasDrawPath.D R
+instance CanvasPath.P R
