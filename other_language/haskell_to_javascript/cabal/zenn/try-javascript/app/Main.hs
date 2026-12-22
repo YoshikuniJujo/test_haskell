@@ -14,6 +14,7 @@ import GHC.JS.Value.HtmlElement.Canvas qualified as JS.HtmlCanvasElement
 import GHC.JS.Value.HtmlElement.Canvas.RenderingContext2d
 	qualified as CanvasRenderingContext2d
 import GHC.JS.Mixin.Canvas.Rect qualified as CanvasRect
+import GHC.JS.Mixin.Canvas.FillStrokeStyles qualified as CanvasFillStrokeStyles
 
 import Data.Maybe
 
@@ -50,4 +51,5 @@ runBody bd = do
 	(fromIntegral -> cw', fromIntegral -> ch') <-
 		JS.HtmlCanvasElement.size cvs
 	CanvasRect.stroke ctx 0 0 cw' ch'
+	CanvasFillStrokeStyles.setFillRgb ctx 255 0 0
 	CanvasRect.fill ctx 160 240 100 60
