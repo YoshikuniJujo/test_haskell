@@ -1501,7 +1501,7 @@ getOptionsTabTag(tid: number): Promise<OptionsTabTag | null>
 type GenerateMessage =
 	| { method: "generate", password: Uint8Array }
 	| { method: "import", secretKey: Bech32.Bech32 }
-	| { method: "importNew", secretKey: Bech32.Bech32 }
+	| { method: "importNew", secretKey: string }
 	| { method: "importPassword",
 		secretKey: Bech32.Bech32, password: Uint8Array }
 	| { method: "importPasswordNsec",
@@ -1561,10 +1561,10 @@ browser.runtime.onConnect.addListener(async p => {
 				if (p.sender?.tab?.id === undefined) throw new Error("bad");
 
 				console.log("background.ts: IMPORT NEW: hrp =",
-					m2.secretKey.hrp);
+					m2.secretKey);
 
-				if (m2.secretKey.hrp === "ncryptsec") ostt.importPasswordMode();
-				if (m2.secretKey.hrp === "nsec") ostt.importPasswordNsecMode();
+				if (m2.secretKey === "ncryptsec") ostt.importPasswordMode();
+				if (m2.secretKey === "nsec") ostt.importPasswordNsecMode();
 				/*
 				browser.tabs.sendMessage(p.sender?.tab?.id, {
 				*/

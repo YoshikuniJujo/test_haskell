@@ -583,9 +583,10 @@ importButtonImportNew.addEventListener("click", () => {
 	console.log("optionnnnns.ts: IMPORT BUTTON NEW");
 	const port = browser.runtime.connect();
 	const sk = Bech32.decode(secretKeyImport.value);
+	sk.dp.fill(0);
 //	secretKeyImport.value = "";
 	try {
-		port.postMessage({ method: "importNew", secretKey: sk });
+		port.postMessage({ method: "importNew", secretKey: sk.hrp });
 	}
 	finally {
 		sk.dp.fill(0);
