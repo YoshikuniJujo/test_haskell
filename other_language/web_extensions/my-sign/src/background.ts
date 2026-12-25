@@ -632,6 +632,7 @@ optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
 				if (tid0 === null) {
 					if (t0 == "browser") await browser.runtime.openOptionsPage();
 					if (t0 == "tab") await openOptionsInTab();
+					if (isUrl(t0)) await openOptionsByUrl(t0, null);
 				}
 				if (tid0 === null) throw new Error("bad: " + t0);
 				console.log("background.ts: ACCOUNT CLICKED: tid0 =", tid0);
@@ -1055,22 +1056,7 @@ globalMethod(m: GlobalMethod, s: browser.runtime.MessageSender)
 			console.log("background: getClient return: ", c);
 			if (s.tab?.id === undefined) throw new Error("bad27");
 			if (c !== null) await browser.tabs.sendMessage(s.tab.id, { method: "clientReady", clientUrl: m.clientUrl });
-			else {
-				console.log("c is:", c);
-				console.log(
-					"background.ts: PREPARE CLIENT:c2 is:",
-					c2 );
-				const ot = await browser.tabs.create({
-					active: false,
-					url: browser.runtime.getURL("options.html")
-				});
-				console.log(ot);
-				console.log("getPublicKey", m.clientUrl, s.tab.id, ot.id)
-				if (!ot.id) throw new Error("bad28");
-				const use = await otbs.assign(m.clientUrl, s.tab.id, ot.id);
-				if (use != ot.id) await browser.tabs.remove(ot.id);
-				await browser.tabs.update(use, { active: true }); }
-
+			else openOptionsByUrl(m.clientUrl, s.tab.id);
 			return;
 		case "addLogTab":
 			console.log("addLogTab");
@@ -1821,4 +1807,20 @@ openOptionsInTab()
 			}
 			await browser.tabs.update(use, { active: true });
 			return;
+}
+
+
+async function
+openOptionsByUrl(url: string, stid : number | null)
+{
+				const ot = await browser.tabs.create({
+					active: false,
+					url: browser.runtime.getURL("options.html")
+				});
+				console.log(ot);
+				console.log("getPublicKey", url, stid, ot.id)
+				if (!ot.id) throw new Error("bad28");
+				const use = await otbs.assign(url, stid, ot.id);
+				if (use != ot.id) await browser.tabs.remove(ot.id);
+				await browser.tabs.update(use, { active: true });
 }
