@@ -630,9 +630,12 @@ optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
 			if (t0) {
 				const tid0 = await otbs.tab(t0);
 				if (tid0 === null) {
-					if (t0 == "browser") await browser.runtime.openOptionsPage();
-					if (t0 == "tab") await openOptionsInTab();
+					if (t0 === "browser") await browser.runtime.openOptionsPage();
+					if (t0 === "tab") await openOptionsInTab();
 					if (isUrl(t0)) await openOptionsByUrl(t0, null);
+					const tg = optionsTabTag(t0);
+					if (tg.openType === "uuid") await openOptionsByUuid(t0, null);
+					if (t0 === "set") await openOptionsSet(null);
 				}
 				if (tid0 === null) throw new Error("bad: " + t0);
 				console.log("background.ts: ACCOUNT CLICKED: tid0 =", tid0);
@@ -979,6 +982,7 @@ globalMethod(m: GlobalMethod, s: browser.runtime.MessageSender)
 			console.log("background: openSettings");
 			console.log("background.ts: !!! OPEN SETTINGS !!!");
 			console.log(s.url);
+
 			const ups = await DB.getUseClientSet();
 			console.log("background.ts: OPEN SETTINGS: USE CLIENT SET:", ups);
 			if (!s.url) throw new Error("bad14");
@@ -994,8 +998,10 @@ globalMethod(m: GlobalMethod, s: browser.runtime.MessageSender)
 				console.log("background.ts: OPEN TYPE: clientUrls:", clientUrls);
 
 				console.log("background.ts: OPEN TYPE UUID:", cl.uuid);
+
 				const ex = await findKey(optionsStates, st => st.doesClientDetailOpen(uuid(cl.uuid)));
 				console.log(ex);
+
 				if (ex) {
 					console.log(ex);
 					if (ex === undefined) throw new Error("badC");
@@ -1011,38 +1017,13 @@ globalMethod(m: GlobalMethod, s: browser.runtime.MessageSender)
 
 			}
 
-			let ot;
-			let use;
 			if (await DB.getUseClientSet()) {
-				ot = await browser.tabs.create({
-					active: false,
-					url: browser.runtime.getURL(
-						"options.html")
-				});
-				if (!s.tab) throw new Error("bad15");
-				if (!s.tab.id) throw new Error("bad16");
-				if (!ot.id) throw new Error("bad17");
-				use = await otbs.assign("set", s.tab.id, ot.id)
+				if (!s.tab?.id) throw new Error("badbad");
+				openOptionsSet(s.tab.id);
 			}
 			else if (cl) {
-				ot = await browser.tabs.create({
-					active: false,
-					url: browser.runtime.getURL(
-						"options.html" )
-				});
-				if (!s.tab) throw new Error("bad18");
-				if (!s.tab.id) throw new Error("bad19");
-				if (!ot.id) throw new Error("bad20");
-				use = await otbs.assign(cl.uuid, s.tab.id, ot.id)
-			}
-			console.log("openSettings:", use);
-			if (!ot) throw new Error("bad21");
-			if (!ot.id) throw new Error("bad22");
-			if (use === undefined) throw new Error("bad23");
-			if (use !== ot.id) {
-				await browser.tabs.remove(ot.id);
-			}
-			await browser.tabs.update(use, { active: true });
+				if (!s.tab?.id) throw new Error("bad19");
+				openOptionsByUuid(cl.uuid, s.tab.id); }
 			return;
 		}
 		case "openOptionsInTab":
@@ -1822,5 +1803,44 @@ openOptionsByUrl(url: string, stid : number | null)
 				if (!ot.id) throw new Error("bad28");
 				const use = await otbs.assign(url, stid, ot.id);
 				if (use != ot.id) await browser.tabs.remove(ot.id);
+				await browser.tabs.update(use, { active: true });
+}
+
+async function
+openOptionsByUuid(uuid: string, stid: number | null)
+{
+				const ot = await browser.tabs.create({
+					active: false,
+					url: browser.runtime.getURL(
+						"options.html" ) });
+				if (!ot.id) throw new Error("bad20");
+				const use = await otbs.assign(uuid, stid, ot.id)
+				console.log("openSettings:", use);
+				if (!ot) throw new Error("bad21");
+				if (!ot.id) throw new Error("bad22");
+				if (use === undefined) throw new Error("bad23");
+				if (use !== ot.id) {
+					await browser.tabs.remove(ot.id);
+				}
+				await browser.tabs.update(use, { active: true });
+}
+
+async function
+openOptionsSet(stid: number | null)
+{
+				const ot = await browser.tabs.create({
+					active: false,
+					url: browser.runtime.getURL(
+						"options.html")
+				});
+				if (!ot.id) throw new Error("bad17");
+				const use = await otbs.assign("set", stid, ot.id)
+				console.log("openSettings:", use);
+				if (!ot) throw new Error("bad21");
+				if (!ot.id) throw new Error("bad22");
+				if (use === undefined) throw new Error("bad23");
+				if (use !== ot.id) {
+					await browser.tabs.remove(ot.id);
+				}
 				await browser.tabs.update(use, { active: true });
 }
