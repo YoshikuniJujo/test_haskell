@@ -622,7 +622,7 @@ optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
 			return ostt.optionsObject();
 		}
 		case "accountClicked": {
-			console.log("background.ts: ACCOUNT CLICKED:", m.name, m.publicKey);
+			console.log("background.ts: ACCOUNT CLICKED: BEGIN:", m.name, m.publicKey);
 
 			const t0 = findOptionsStateByAccountPublicKey(m.publicKey);
 			console.log("background.ts: ACCOUNT CLICKED: t0 =", t0);
@@ -662,6 +662,7 @@ optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
 						ostt.deleteMode(); }
 					else {
 						ostt.setDeleteErrorHidden(false);
+						ostt.accountListMode();
 					}
 					break;
 			}
