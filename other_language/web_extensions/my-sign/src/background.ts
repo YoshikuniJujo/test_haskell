@@ -308,6 +308,14 @@ optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
 				if (tid !== null) {
 					browser.tabs.update(tid, { active: true });
 					return null; }
+				else {
+					if (ex === "browser") await browser.runtime.openOptionsPage();
+					if (ex === "tab") await openOptionsInTab();
+					if (isUrl(ex)) await openOptionsByUrl(ex, null);
+					const tg = optionsTabTag(ex);
+					if (tg.openType === "uuid") await openOptionsByUuid(ex, null);
+					if (ex === "set") await openOptionsSet(null);
+					return null; }
 			}
 
 			try {
@@ -636,6 +644,7 @@ optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
 					const tg = optionsTabTag(t0);
 					if (tg.openType === "uuid") await openOptionsByUuid(t0, null);
 					if (t0 === "set") await openOptionsSet(null);
+					return ostt.optionsObject();
 				}
 				if (tid0 === null) throw new Error("bad: " + t0);
 				console.log("background.ts: ACCOUNT CLICKED: tid0 =", tid0);
