@@ -260,7 +260,7 @@ optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
 					ostt.setClientUuid(uuid(c.uuid));
 					const clnt = await DB.getClientSummaryRaw(ostt.clientUuid());
 					ostt.setProfileClientName(clnt.name, clnt.urlPattern);
-					ostt.profileSettingsMode();
+					ostt.permissionSettingsMode();
 				} else {
 					const cu = uuid(crypto.randomUUID());
 					await newClient(s, cu, tg.id, undefined);
