@@ -530,6 +530,10 @@ accountRenameOk.addEventListener("click", () => {
 	sendMethodAndLoad("accountRenameOk");
 });
 
+accountRename.addEventListener("submit", ev => {
+	ev.preventDefault();
+});
+
 accountRenameName.addEventListener("input", () => {
 	sendMethodAndLoadWithValueString(
 		"accountRenameNameInput", accountRenameName.value );
