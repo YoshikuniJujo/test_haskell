@@ -629,7 +629,11 @@ optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
 			const ostt = await optionsStateFromSender(s);
 			if (t0) {
 				const tid0 = await otbs.tab(t0);
-				if (tid0 === null) throw new Error("bad");
+				if (tid0 === null) {
+					if (t0 == "browser") await browser.runtime.openOptionsPage();
+					if (t0 == "tab") await openOptionsInTab();
+				}
+				if (tid0 === null) throw new Error("bad: " + t0);
 				console.log("background.ts: ACCOUNT CLICKED: tid0 =", tid0);
 				browser.tabs.update(tid0, { active: true });
 				return ostt.optionsObject();
@@ -1041,19 +1045,9 @@ globalMethod(m: GlobalMethod, s: browser.runtime.MessageSender)
 			return;
 		}
 		case "openOptionsInTab":
-			console.log("background: openOptionsInTab");
-			const ot2 = await browser.tabs.create({
-				active: false,
-				url: browser.runtime.getURL("options.html")
-			});
-			if (s.tab?.id === undefined) throw new Error("bad24");
-			if (ot2.id === undefined) throw new Error("bad25");
-			const use = await otbs.assign("tab", null, ot2.id)
-			if (use !== ot2.id) {
-				await browser.tabs.remove(ot2.id);
-			}
-			await browser.tabs.update(use, { active: true });
+			await openOptionsInTab()
 			return;
+
 		case "prepareClient":
 			console.log("background: prepareClient");
 			const c = await getClient(m.clientUrl);
@@ -1810,4 +1804,21 @@ setAccountListToAll(): Promise<void>
 {
 	for (const ostt of optionsStates.values())
 		await setAccountList(ostt);
+}
+
+async function
+openOptionsInTab()
+{
+			console.log("background: openOptionsInTab");
+			const ot2 = await browser.tabs.create({
+				active: false,
+				url: browser.runtime.getURL("options.html")
+			});
+			if (ot2.id === undefined) throw new Error("bad25");
+			const use = await otbs.assign("tab", null, ot2.id)
+			if (use !== ot2.id) {
+				await browser.tabs.remove(ot2.id);
+			}
+			await browser.tabs.update(use, { active: true });
+			return;
 }
