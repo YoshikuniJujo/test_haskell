@@ -230,6 +230,7 @@ const profileClientName = getElement<HTMLElement>("#profile-client-name");
 const profileClientUrlPattern =
 	getElement<HTMLElement>("#profile-client-url-pattern");
 
+const optionsCloseButtonWithHr = getElement<HTMLElement>("#options-close-with-hr");
 const optionsCloseButton = getElement<HTMLButtonElement>("#options-close");
 
 const toSettings = getElement<HTMLButtonElement>("#to-settings");
@@ -932,7 +933,7 @@ loadOptions(obj: OptionsObject)
 	profileClientName.textContent = obj.profileClientName;
 	profileClientUrlPattern.textContent = obj.profileClientUrlPattern;
 
-	optionsCloseButton.hidden = obj.optionsCloseButtonHidden;
+	optionsCloseButtonWithHr.hidden = obj.optionsCloseButtonHidden;
 }
 
 function
