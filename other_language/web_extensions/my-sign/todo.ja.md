@@ -1243,6 +1243,9 @@ TODO
 		- [x] ボタンを無効化する
 * [x] ncryptsec, nsecの二重配送を修正する
 * [ ] Profile Setのrename機能を追加
+	+ [ ] データベース上でrenameする関数を作成
+	+ [x] HTML側の作成
+	+ [ ] TSを作成
 * [ ] 機能やユースケースについてまとめる
 	+ [ ] features.ja.md
 		- [ ] 設定

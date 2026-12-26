@@ -121,6 +121,7 @@ type OptionsMethod =
 	| { class: "Options"; method: "selectSetMode"; }
 	| { class: "Options"; method: "select"; }
 	| { class: "Options"; method: "select-and-edit"; }
+	| { class: "Options"; method: "rename-set"; }
 	| { class: "Options"; method: "selectSet"; value: string; }
 	| { class: "Options"; method: "newSet"; }
 	| { class: "Options"; method: "newSetNameInput"; value: string; }
@@ -525,13 +526,19 @@ optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
 		case "select": {
 			console.log("background.ts: SELECT MODE");
 			const ostt = await optionsStateFromSender(s);
-			ostt.setSelectAndEdit(false);
+			ostt.setSelectAndEdit("Select");
 			return ostt.optionsObject(); }
 		case "select-and-edit": {
 			console.log("background.ts: SELECT AND EDIT MODE");
 			const ostt = await optionsStateFromSender(s);
-			ostt.setSelectAndEdit(true);
+			ostt.setSelectAndEdit("SelectAndEdit");
 			return ostt.optionsObject(); }
+		case "rename-set": {
+			console.log("background.set: RENAME SET");
+			const ostt = await optionsStateFromSender(s);
+			ostt.setSelectAndEdit("RenameSet");
+			return ostt.optionsObject();
+			}	
 		case "selectSet": {
 			console.log("background.ts: SELECT SET:", m.value);
 			if (s.tab?.id === undefined) throw new Error("warui3");

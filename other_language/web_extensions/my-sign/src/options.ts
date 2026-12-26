@@ -134,6 +134,7 @@ const newSetForm = getElement<HTMLElement>("#new-set-form");
 const newSetName = getElement<HTMLInputElement>("#new-set-name");
 const newSet = getElement<HTMLInputElement>("#new-set");
 const setList = getElement<HTMLElement>("#set-list");
+const renameSetForm = getElement<HTMLElement>("#rename-set-form");
 
 const clientSettings = getElement<HTMLElement>("#client-settings");
 const profileSettings = getElement<HTMLElement>("#profile-settings");
@@ -743,12 +744,15 @@ loadOptions(obj: OptionsObject)
 	setField.hidden = !obj.selectSetMode;
 	notSetField.hidden = obj.selectSetMode;
 
+	console.log("options.ts: loadOptions(): obj.selectSetOr = ", obj.selectSetOr);
 	const selectSetOr = getElement<HTMLInputElement>(
 		"#" + selectOrToString(obj.selectSetOr) );
 	if (selectSetOr === null) throw new Error("bad");
 	selectSetOr.checked = true;
 	console.log("options.ts: SELECT OR:", selectOrToString(obj.selectSetOr));
 	newSetForm.hidden = selectOrToString(obj.selectSetOr) !== "select-and-edit"
+
+	renameSetForm.hidden = selectOrToString(obj.selectSetOr) !== "rename-set"
 
 	setList.replaceChildren();
 	for (const st of obj.clientSetList) {

@@ -137,14 +137,7 @@ label {
 	width: 100%;
 }
 
-.new-set label {
-	margin-left: auto;
-	display: flex;
-	align-items: center;
-	gap: 4px;
-}
-
-#new-set-form {
+.new-set {
 	display: flex;
 	align-items: center;
 	gap: 8px;

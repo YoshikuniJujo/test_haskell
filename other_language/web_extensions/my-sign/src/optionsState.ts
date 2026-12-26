@@ -308,11 +308,25 @@ export class OptionsState
 		this.save();
 	}
 
-	setSelectAndEdit(sae: boolean)
+	setSelectAndEdit(sae: string)
 	{
-		if (sae) this.#optionsObject.selectSetOr =
-			{ selectSetOr: "SelectAndEdit" }
-		else this.#optionsObject.selectSetOr = { selectSetOr: "Select" }
+		switch(sae) {
+			case "SelectAndEdit":
+				this.#optionsObject.selectSetOr =
+					{ selectSetOr: "SelectAndEdit" };
+				break;
+			case "Select":
+				this.#optionsObject.selectSetOr =
+					{ selectSetOr: "Select" };
+				break;
+			case "RenameSet":
+				this.#optionsObject.selectSetOr =
+					{ selectSetOr: "RenameSet" };
+				break;
+		}
+		console.log("optionsState.ts: sae: ", sae);
+		console.log("optionsState.ts: setSelectAndEdit: ",
+			    this.#optionsObject.selectSetOr)
 	}
 
 	getSelectOr()

@@ -11,6 +11,7 @@ import { PermissionNew } from "./permission.js";
 export type SelectSetOr =
 	| { selectSetOr: "Select" }
 	| { selectSetOr: "SelectAndEdit" }
+	| { selectSetOr: "RenameSet" }
 
 export function
 selectOrToString(sso: SelectSetOr): string
@@ -18,6 +19,7 @@ selectOrToString(sso: SelectSetOr): string
 	switch(sso.selectSetOr) {
 		case "Select": return "select";
 		case "SelectAndEdit": return "select-and-edit";
+		case "RenameSet": return "rename-set";
 	}
 }
 
