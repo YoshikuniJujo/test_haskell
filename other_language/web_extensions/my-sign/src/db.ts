@@ -10,7 +10,7 @@ import { PermissionNew } from "./permission.js";
 declare const __DEV__: boolean;
 
 const DB_NAME = "my-sign";
-const DB_VERSION = 19;
+const DB_VERSION = 20;
 
 const SECRET_KEYS = "secret-keys";
 const OLD_SET_CLIENTS = "setClients";
@@ -53,6 +53,7 @@ open()
 			else if (ev.oldVersion < 17) updatev16v17(db, tx);
 			else if (ev.oldVersion < 18) updatev17v18(db, tx);
 			else if (ev.oldVersion < 19) updatev18v19(db, tx);
+			else if (ev.oldVersion < 20) updatev19v20(db, tx);
 			tx.oncomplete = () => {
 				console.log("migration transaction complete");
 			}
@@ -317,6 +318,13 @@ updatev18v19(db: IDBDatabase, tx: IDBTransaction)
 {
 	tx.objectStore("set-clients").createIndex("publicKey", "publicKey");
 	tx.objectStore("permissions").createIndex("publicKey", "publicKey");
+	updatev19v20(db, tx);
+}
+
+function
+updatev19v20(db: IDBDatabase, tx: IDBTransaction)
+{
+	tx.objectStore("sets").createIndex("name", "name", { unique: true });
 }
 
 export async function
@@ -1012,15 +1020,23 @@ getSetList(): Promise<ClientSet[]>
 		tx.onerror = () => rj(tx.error); });
 }
 
+export type PutSetResult =
+	| { type: "success", name: string }
+	| { type: "error", message: string }
+
 export async function
-putSet(set: ClientSet)
+putSet(set: ClientSet): Promise<PutSetResult>
 {
 	const db = await open();
 
 	return new Promise((rs, rj) => {
 		const tx = db.transaction("sets", "readwrite");
-		putSetRaw(tx, set);
-		tx.oncomplete = rs;
+		const req = putSetRaw(tx, set);
+		req.onerror = () =>rj(req.error);
+		tx.oncomplete = () => rs( {
+			type: "success",
+			name: set.name
+		} );
 		tx.onerror = () => rj(tx.error); });
 }
 
@@ -1065,7 +1081,7 @@ initializeSet(tx: IDBTransaction)
 function
 putSetRaw(tx: IDBTransaction, set: ClientSet)
 {
-	tx.objectStore("sets").put(set);
+	return tx.objectStore("sets").put(set);
 }
 
 function

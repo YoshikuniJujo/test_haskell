@@ -590,7 +590,8 @@ optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
 			const uuid = crypto.randomUUID();
 			const ostt = await optionsStateFromSender(s);
 			const name = ostt.getNewSetName();
-			DB.putSet({ uuid: uuid, name: name });
+			const rslt = DB.putSet({ uuid: uuid, name: name });
+			console.log("background.ts: case newSet:", await rslt);
 			browser.runtime.sendMessage({
 				class: "Options",
 				direction: "signal",
