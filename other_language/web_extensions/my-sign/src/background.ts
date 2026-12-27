@@ -549,9 +549,22 @@ optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
 			const sso = ostt.getSelectOr();
 			console.log("background.ts: SELECT SET:", sso);
 			console.log("background.ts: SELECT SET:", selectOrToString(sso));
-			DB.putCurrentSet(m.value);
-			if (selectOrToString(sso) === "select-and-edit")
-				ostt.selectSetMode(false);
+
+			switch (selectOrToString(sso)) {
+				case "select-and-edit": {
+					ostt.selectSetMode(false);
+				}
+				case "select": {
+					console.log("12/27 SELECT");
+					DB.putCurrentSet(m.value);
+					break;
+				}
+				case "rename-set": {
+					console.log("12/27 RENAME SET");
+					break;
+				}
+			}
+
 			browser.runtime.sendMessage({
 				class: "Options",
 				direction: "signal",
@@ -560,7 +573,7 @@ optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
 
 			if (
 				tag.openType == "set" &&
-				selectOrToString(sso) !== "select-and-edit"
+				selectOrToString(sso) === "select"
 			) {
 				console.log("background.ts: SELECT SET: OPEN TYPE: set");
 				const sts = await otbs.complete(tag.id, s.tab.id);
