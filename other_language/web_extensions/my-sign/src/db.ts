@@ -1040,8 +1040,23 @@ putSet(set: ClientSet): Promise<PutSetResult>
 
 	return new Promise((rs, rj) => {
 		const tx = db.transaction("sets", "readwrite");
-		const req = putSetRaw(tx, { uuid: set.uuid, name: name });
-		req.onerror = () =>rj(req.error);
+
+		const req0 = tx.objectStore("sets").index("name").get(name);
+		req0.onsuccess = () => {
+			const found = req0.result !== undefined;
+
+			if (found) {
+				rs({
+					type: "error",
+					message: "A set with the same name already exists."
+				});
+			}
+			else {
+				const req = putSetRaw(tx, { uuid: set.uuid, name: name });
+				req.onerror = () =>rj(req.error);
+			}
+
+		}
 		tx.oncomplete = () => rs( {
 			type: "success",
 			name: name } );
