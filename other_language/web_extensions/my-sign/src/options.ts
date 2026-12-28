@@ -192,7 +192,6 @@ const importForm = getElement<HTMLElement>("#import-form");
 const accountNameImport = getElement<HTMLInputElement>("#account-name-import");
 const secretKeyImport = getElement<HTMLInputElement>("#secret-key-import");
 const showSecretKey = getElement<HTMLInputElement>("#show-secret-key");
-const importButtonImport = getElement<HTMLButtonElement>("#import-button-import");
 const importButtonImportNew = getElement<HTMLButtonElement>("#import-button-import-new");
 
 const deleteForm = getElement<HTMLElement>("#delete-form");
@@ -582,13 +581,6 @@ importForm.addEventListener("submit", event => {
 		sk.dp.fill(0);
 	}
 });
-
-/*
-importButtonImport.addEventListener("click", () => {
-	// FOR DEBUG. REMOVE IT!!
-	console.log("options.ts: IMPORT BUTTON IMPORT: CLICK");
-});
-*/
 
 importButtonImportNew.addEventListener("click", () => {
 	console.log("optionnnnns.ts: IMPORT BUTTON NEW");
