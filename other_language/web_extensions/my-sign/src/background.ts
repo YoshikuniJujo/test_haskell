@@ -234,7 +234,13 @@ optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
 			);
 			ostt = optionsStates.get(tg.id);
 			console.log("background.ts: OPTIONS BEGIN: ostt =", ostt);
-			if (ostt) return ostt.optionsObject();
+			if (ostt) {
+				ostt.setClientSetList(sts);
+				const cs = await DB.getCurrentSet();
+				if (cs === undefined) throw new Error("warui2");
+				ostt.setCurrentSetUuid(cs);
+				return ostt.optionsObject();
+			}
 
 			ostt = new OptionsState(tg);
 			if (await ostt.restore()) return ostt.optionsObject();
