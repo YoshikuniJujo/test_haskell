@@ -1029,14 +1029,22 @@ putSet(set: ClientSet): Promise<PutSetResult>
 {
 	const db = await open();
 
+	const name = set.name.replace(/\s/gu, "").normalize("NFC");
+
+	if (!/[\p{L}\p{Emoji}]/u.test(name)) {
+		return {
+			type: "error",
+			message: "The name must contain at least one letter or emoji."
+		};
+	}
+
 	return new Promise((rs, rj) => {
 		const tx = db.transaction("sets", "readwrite");
-		const req = putSetRaw(tx, set);
+		const req = putSetRaw(tx, { uuid: set.uuid, name: name });
 		req.onerror = () =>rj(req.error);
 		tx.oncomplete = () => rs( {
 			type: "success",
-			name: set.name
-		} );
+			name: name } );
 		tx.onerror = () => rj(tx.error); });
 }
 
