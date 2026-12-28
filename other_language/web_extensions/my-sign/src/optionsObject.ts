@@ -65,6 +65,7 @@ export type OptionsObject = {
 	selectSetOr: SelectSetOr,
 	clientSetList: ClientSet[],
 	currentSetUuid: string,
+	profileSetErrorMessage: string
 
 	newSetName: string,
 
@@ -179,6 +180,7 @@ export function defaultOptionsObject(): OptionsObject
 		selectSetOr: { selectSetOr: "Select" },
 		clientSetList: [],
 		currentSetUuid: "",
+		profileSetErrorMessage: "DUMMY MESSAGE IN OBJECT",
 
 		newSetName: "",
 

@@ -136,6 +136,9 @@ const newSet = getElement<HTMLInputElement>("#new-set");
 const setList = getElement<HTMLElement>("#set-list");
 const renameSetForm = getElement<HTMLElement>("#rename-set-form");
 
+const profileSetErrorMessage =
+	getElement<HTMLElement>("#profile-set-error-message");
+
 const clientSettings = getElement<HTMLElement>("#client-settings");
 const profileSettings = getElement<HTMLElement>("#profile-settings");
 const editMode = getElement<HTMLElement>("#edit-mode");
@@ -753,6 +756,8 @@ loadOptions(obj: OptionsObject)
 	newSetForm.hidden = selectOrToString(obj.selectSetOr) !== "select-and-edit"
 
 	renameSetForm.hidden = selectOrToString(obj.selectSetOr) !== "rename-set"
+
+	profileSetErrorMessage.textContent = obj.profileSetErrorMessage;
 
 	setList.replaceChildren();
 	for (const st of obj.clientSetList) {

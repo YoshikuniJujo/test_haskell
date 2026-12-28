@@ -334,6 +334,17 @@ export class OptionsState
 		return this.#optionsObject.selectSetOr;
 	}
 
+	setProfileSetErrorMessage(msg: string)
+	{
+		console.log("optionsState.ts: SET PROFILE SET ERROR MESSAGE:", msg);
+		this.#optionsObject.profileSetErrorMessage = msg;
+	}
+
+	getProfileSetErrorMessage()
+	{
+		return this.#optionsObject.profileSetErrorMessage;
+	}
+
 	async newSetNameInput(nsn: string)
 	{
 		this.#optionsObject.newSetName = nsn;

@@ -187,14 +187,23 @@ loadClient(ostt: OptionsState): Promise<void>
 	}
 }
 
+let profileSetErrorMessageExist: boolean = false
+
 async function
 optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
 {
 	console.log("background.ts: OPTIONS METHOD:", m);
 	switch(m.method) {
 		case "documentInput": {
+			console.trace();
 			console.log("background.ts: optionsMethod: DOCUMENT INPUT");
 			const ostt = await optionsStateFromSender(s);
+			if (profileSetErrorMessageExist) {
+				ostt.setProfileSetErrorMessage("");
+				profileSetErrorMessageExist = false;
+			}
+			else if (ostt.getProfileSetErrorMessage() !== "")
+				profileSetErrorMessageExist = true;
 			ostt.setDetailErrorHidden(true);
 			ostt.setUrlPatternNotMatchErrorHidden(true);
 			ostt.setAtLeastOnePermissionHidden(true);
@@ -596,12 +605,16 @@ optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
 			const uuid = crypto.randomUUID();
 			const ostt = await optionsStateFromSender(s);
 			const name = ostt.getNewSetName();
-			const rslt = DB.putSet({ uuid: uuid, name: name });
-			console.log("background.ts: case newSet:", await rslt);
+			const rslt = await DB.putSet({ uuid: uuid, name: name });
+			console.log("background.ts: case newSet:", rslt);
 			browser.runtime.sendMessage({
 				class: "Options",
 				direction: "signal",
 				method: "update" });
+			if (rslt.type === "error") {
+				profileSetErrorMessageExist = false;
+				ostt.setProfileSetErrorMessage(rslt.message);
+			}
 			return ostt.optionsObject(); }
 		case "newSetNameInput": {
 			console.log("background.ts: NEW SET NAME INPUT");

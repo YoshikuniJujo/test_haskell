@@ -130,6 +130,10 @@ label {
 	margin-left: auto;
 }
 
+.set:hover {
+	font-style:italic;
+}
+
 .account-radios {
 	display: flex;
 	align-items: center;
@@ -209,4 +213,8 @@ label {
 
 #delete-client-confirmation p {
 	margin: 8px 0;
+}
+
+.error-message {
+	color: red;
 }
