@@ -249,6 +249,31 @@ optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
 				const cs = await DB.getCurrentSet();
 				if (cs === undefined) throw new Error("warui2");
 				ostt.setCurrentSetUuid(cs);
+
+			if (tg.openType === "url") {
+				console.log(
+					"background.ts: OPTIONS BEGIN: URL:",
+					await getClientNoProfile(tg.id) );
+				const c = await getClientNoProfile(tg.id);
+				if (c !== null) {
+					await newClient(s, uuid(c.uuid), c.urlPattern, c.name);
+					// ostt.setEditMode(EditProfileMode);
+					ostt.setClientUuid(uuid(c.uuid));
+					const clnt = await DB.getClientSummaryRaw(ostt.clientUuid());
+					ostt.setProfileClientName(clnt.name, clnt.urlPattern);
+					ostt.permissionSettingsMode();
+				} else {
+					const cu = uuid(crypto.randomUUID());
+					await newClient(s, cu, tg.id, undefined);
+					// ostt.setEditMode(EditClientMode);
+					ostt.setClientUuid(cu);
+					ostt.clientSettingsMode();
+				}
+				ostt.onlyClientOk();
+				ostt.onlyNextButton();
+				ostt.onlyOkButton();
+			}
+
 				return ostt.optionsObject();
 			}
 
