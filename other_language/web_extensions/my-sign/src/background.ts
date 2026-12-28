@@ -125,6 +125,7 @@ type OptionsMethod =
 	| { class: "Options"; method: "selectSet"; value: string; }
 	| { class: "Options"; method: "newSet"; }
 	| { class: "Options"; method: "newSetNameInput"; value: string; }
+	| { class: "Options"; method: "renameSetNameInput"; value: string; }
 	| { class: "Options"; method: "loadCommonState"; }
 	| { class: "Options"; method: "editModeChanged", value: string; }
 	| { class: "Options"; method: "permissionChanged",
@@ -576,6 +577,18 @@ optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
 				}
 				case "rename-set": {
 					console.log("12/27 RENAME SET");
+					console.log(
+						"background.ts: SELECT SET: " +
+							"RENAME SET:",
+						m.value, ostt.getRenameSetName() );
+					const rslt = await DB.putSet({
+						uuid: m.value,
+						name: ostt.getRenameSetName()
+						});
+					if (rslt.type === "error") {
+						profileSetErrorMessageExist = false;
+						ostt.setProfileSetErrorMessage(rslt.message);
+					}
 					break;
 				}
 			}
@@ -620,6 +633,11 @@ optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
 			console.log("background.ts: NEW SET NAME INPUT");
 			const ostt = await optionsStateFromSender(s);
 			ostt.newSetNameInput(m.value);
+			return ostt.optionsObject(); }
+		case "renameSetNameInput": {
+			console.log("background.ts: RENAME SET NAME INPUT");
+			const ostt = await optionsStateFromSender(s);
+			ostt.renameSetNameInput(m.value);
 			return ostt.optionsObject(); }
 		case "loadCommonState": {
 			console.log("background.ts: LOAD COMMON STATE");

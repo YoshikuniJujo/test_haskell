@@ -68,6 +68,7 @@ export type OptionsObject = {
 	profileSetErrorMessage: string
 
 	newSetName: string,
+	renameSetName: string,
 
 	clientSettingsHidden: boolean,
 	permissionSettingsHidden: boolean,
@@ -183,6 +184,7 @@ export function defaultOptionsObject(): OptionsObject
 		profileSetErrorMessage: "DUMMY MESSAGE IN OBJECT",
 
 		newSetName: "",
+		renameSetName: "",
 
 		clientSettingsHidden: false,
 		permissionSettingsHidden: false,

@@ -351,9 +351,20 @@ export class OptionsState
 		await this.save();
 	}
 
+	async renameSetNameInput(nsn: string)
+	{
+		this.#optionsObject.renameSetName = nsn;
+		await this.save();
+	}
+
 	getNewSetName()
 	{
 		return this.#optionsObject.newSetName;
+	}
+
+	getRenameSetName()
+	{
+		return this.#optionsObject.renameSetName;
 	}
 
 	async setCurrentSetUuid(csu: string)

@@ -135,6 +135,7 @@ const newSetName = getElement<HTMLInputElement>("#new-set-name");
 const newSet = getElement<HTMLInputElement>("#new-set");
 const setList = getElement<HTMLElement>("#set-list");
 const renameSetForm = getElement<HTMLElement>("#rename-set-form");
+const renameSetName = getElement<HTMLInputElement>("#rename-set-name");
 
 const profileSetErrorMessage =
 	getElement<HTMLElement>("#profile-set-error-message");
@@ -424,7 +425,8 @@ const inputElementList: [ValueElement, string][] = [
 	[backgroundColor16, "backgroundColorInput"],
 	[currentKeyD, "currentKeyInput"],
 	[accName, "accountNameInput"],
-	[newSetName, "newSetNameInput"] ]
+	[newSetName, "newSetNameInput"],
+	[renameSetName, "renameSetNameInput"] ]
 
 inputElementList.forEach(([e, m]) => {
 	e.addEventListener("input", () => {
@@ -779,6 +781,7 @@ loadOptions(obj: OptionsObject)
 	}
 
 	newSetName.value = obj.newSetName;
+	renameSetName.value = obj.renameSetName;
 
 	detailError.hidden = obj.detailErrorHidden;
 	urlPatternNotMatchError.hidden = obj.urlPatternNotMatchErrorHidden;
