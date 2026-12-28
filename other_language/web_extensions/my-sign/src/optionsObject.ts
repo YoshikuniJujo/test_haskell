@@ -181,7 +181,7 @@ export function defaultOptionsObject(): OptionsObject
 		selectSetOr: { selectSetOr: "Select" },
 		clientSetList: [],
 		currentSetUuid: "",
-		profileSetErrorMessage: "DUMMY MESSAGE IN OBJECT",
+		profileSetErrorMessage: "",
 
 		newSetName: "",
 		renameSetName: "",
