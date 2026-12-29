@@ -1,5 +1,6 @@
 import { InputTabs } from "./inputTabs.js";
 import { Account, encodeSecretKey } from "./account.js";
+import type { Event } from "./account.js";
 import * as DB from "./db.js";
 import * as Log from "./log.js";
 
@@ -25,13 +26,6 @@ import { Mutex } from "./mutex.js";
 import type { OptionsObject } from "./optionsObject.js";
 
 import * as SymmetricKeyCache from "./symmetricKeyCache.js";
-
-type Event = {
-	created_at: number,
-	kind: number,
-	tags: string[][],
-	content: string
-}
 
 console.log("background.js");
 Log.write("BACKGROUND BEGIN");
@@ -159,6 +153,31 @@ type OptionsMethod =
 	| { class: "Options"; method: "logoutButtonClicked";
 		publicKey: Uint8Array }
 
+let profileSetErrorMessageExist: boolean = false
+
+browser.tabs.onRemoved.addListener(async tid => {
+
+	await contentTabsMutex.acquire();
+	try {
+		const { contentTabs: cts = new Set<number>() } = await browser.storage.session.get("contentTabs");
+		cts.delete(tid);
+		await browser.storage.session.set({ contentTabs: cts }); }
+	finally { contentTabsMutex.release(); }
+
+	contentTabs.delete(tid);
+	pgVanished(tid);
+});
+
+const requestsWAitingForClient = new Map();
+
+const ports = new Map();
+
+browser.runtime.onConnect.addListener(port => {
+	const tabId = port.sender?.tab?.id;
+	if (tabId === undefined) return;
+	setPort(tabId, port);
+});
+
 async function
 loadCommonState(ostt: OptionsState): Promise<void>
 {
@@ -187,8 +206,6 @@ loadClient(ostt: OptionsState): Promise<void>
 		ostt.priorityInput(clnt.priority);
 	}
 }
-
-let profileSetErrorMessageExist: boolean = false
 
 async function
 optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
@@ -1208,19 +1225,6 @@ clientsSummary(cls: Client[]): ClientSummary[]
 		urlPattern: cl.urlPattern }; });
 }
 
-browser.tabs.onRemoved.addListener(async tid => {
-
-	await contentTabsMutex.acquire();
-	try {
-		const { contentTabs: cts = new Set<number>() } = await browser.storage.session.get("contentTabs");
-		cts.delete(tid);
-		await browser.storage.session.set({ contentTabs: cts }); }
-	finally { contentTabsMutex.release(); }
-
-	contentTabs.delete(tid);
-	pgVanished(tid);
-});
-
 async function
 getAccountMethod(url: string)
 {
@@ -1241,10 +1245,6 @@ getAccountMethod(url: string)
 				openSettingsByClick: c.openSettingsByClick
 			};
 }
-
-type PasswordMessage = {
-	result: Uint8Array
-};
 
 async function
 rgSymkey(tid: number, pbk: string)
@@ -1295,8 +1295,6 @@ signEvent(pbk: string, evt: Event)
 		Error("The expected cached symmetric key does not found.");
 	return acc.signEvent(evt, smk);
 }
-
-const requestsWAitingForClient = new Map();
 
 async function
 getPublicKey(url: string, tid: number, knd: "get" | "sign"): Promise<Uint8Array | Err>
@@ -1507,8 +1505,6 @@ pgVanished(vt: number)
 		.map(([, value]) => value);
 }
 
-const ports = new Map();
-
 function
 ensurePort(tabId: number)
 {
@@ -1518,12 +1514,6 @@ ensurePort(tabId: number)
 	setPort(tabId, port);
 	return port;
 }
-
-browser.runtime.onConnect.addListener(port => {
-	const tabId = port.sender?.tab?.id;
-	if (tabId === undefined) return;
-	setPort(tabId, port);
-});
 
 function
 setPort(tabId: number, port: browser.runtime.Port)

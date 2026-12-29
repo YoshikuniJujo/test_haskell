@@ -2,7 +2,6 @@
   "name": "my-sign",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
     "test": "vitest run",
     "prebuild-dev": "npx tsc",
@@ -24,6 +23,7 @@
     "esbuild": "^0.28.2",
     "fake-indexeddb": "^6.2.6",
     "hono": "^5.0.6",
+    "knip": "^6.59.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "web-ext": "^10.8.0"

@@ -14,7 +14,7 @@ type Encrypted = {
 	ciphertext: Uint8Array
 }
 
-type Event = {
+export type Event = {
 	created_at: number,
 	kind: number,
 	tags: string[][],
@@ -202,7 +202,7 @@ encodeSecretKey(e: Account)
 	return encode(e.toEncrypted());
 }
 
-export function
+function
 encode(foo: Encrypted): string
 {
 
@@ -212,7 +212,7 @@ encode(foo: Encrypted): string
 			foo.keySecurityByte, ...foo.ciphertext ])) + "\n";
 }
 
-export function
+function
 decode(text: string): Encrypted
 {
 	const text2 = text.trim();
@@ -220,7 +220,7 @@ decode(text: string): Encrypted
 	return decodeBytes(decoded);
 }
 
-export function
+function
 decodeBytes(decoded: Uint8Array): Encrypted
 {
 	if (decoded.length !== 91) throw new Error(

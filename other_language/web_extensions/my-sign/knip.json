@@ -1,0 +1,12 @@
+{
+	"$schema": "https://unpkg.com/knip@6/schema.json",
+	"entry": [
+		"src/background.ts",
+		"src/options.ts",
+		"src/content.ts",
+		"src/input.ts"
+	],
+	"project": [
+		"src/**/*.ts"
+	]
+}
