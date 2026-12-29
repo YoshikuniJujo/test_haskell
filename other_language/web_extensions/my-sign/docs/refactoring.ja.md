@@ -5,6 +5,9 @@ REFACTORING
 	+ [x] codec/bech32.ts
 	+ [x] codec/bech32/polymod.ts
 	+ [x] codec/bech32/word.ts
+* [ ] ACCOUNT
+	+ [ ] sign/schnorr.ts
+	+ [ ] account.ts
 
 olds
 ----

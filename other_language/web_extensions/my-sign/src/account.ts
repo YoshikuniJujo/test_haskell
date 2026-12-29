@@ -2,9 +2,8 @@ import { scryptAsync } from '@noble/hashes/scrypt.js';
 import { randomBytes } from "@noble/hashes/utils.js";
 import { xchacha20poly1305 } from '@noble/ciphers/chacha.js'
 import { schnorr } from "@noble/secp256k1";
+import * as Schnorr from "./crypto/schnorr.js"
 import * as Bech32 from "./codec/bech32.js";
-
-import * as Schnorr from "./sign/schnorr.js"
 
 type Encrypted = {
 	version: number,
@@ -23,7 +22,7 @@ type Event = {
 }
 
 export class
-EncryptedSecretKey
+Account
 {
 	#publicKey;
 
@@ -86,7 +85,7 @@ EncryptedSecretKey
 		try { foo = await encrypt(
 				sk, { password: pswd, logN: lgn, keySecurityByte: ksb } ); }
 		finally { sk.fill(0); }
-		return new EncryptedSecretKey(
+		return new Account(
 			pk, nm, foo.logN, foo.salt, foo.nonce,
 			foo.keySecurityByte, foo.ciphertext, sfcp, await hfcp );
 
@@ -120,7 +119,7 @@ EncryptedSecretKey
 	static async #fromEncrypted(
 		nm: string, lgn: number,
 		slt: Uint8Array, nnc: Uint8Array, ksb: number,
-		ct: Uint8Array, pswd: Uint8Array ): Promise<EncryptedSecretKey>
+		ct: Uint8Array, pswd: Uint8Array ): Promise<Account>
 	{
 		if (ksb > 2) throw new Error(
 			"Invalid key security byte: expected 0, 1, or 2, " +
@@ -149,7 +148,7 @@ EncryptedSecretKey
 //		webcrypto.getRandomValues(sfcp);
 		const hfcp = await scryptAsync(
 			pswd, sfcp, { N: 2 ** lgn, r: 8, p: 1, dkLen: 32 } );
-		return new EncryptedSecretKey(
+		return new Account(
 			pk, nm, lgn, slt, nnc, ksb, ct, sfcp, hfcp );
 	}
 
@@ -198,7 +197,7 @@ EncryptedSecretKey
 }
 
 export function
-encodeSecretKey(e: EncryptedSecretKey)
+encodeSecretKey(e: Account)
 {
 	return encode(e.toEncrypted());
 }

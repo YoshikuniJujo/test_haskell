@@ -1,5 +1,5 @@
 import { InputTabs } from "./inputTabs.js";
-import { EncryptedSecretKey, encodeSecretKey } from "./account.js";
+import { Account, encodeSecretKey } from "./account.js";
 import * as DB from "./db.js";
 import * as Log from "./log.js";
 
@@ -1188,7 +1188,7 @@ globalMethod(m: GlobalMethod, s: browser.runtime.MessageSender)
 				" ncryptsecs =", ncryptsecs);
 			const cs = ncryptsecs.get(hsh);
 			if (!cs) throw new Error("bad");
-			const esk = await EncryptedSecretKey.fromCryptsec(
+			const esk = await Account.fromCryptsec(
 				ostt.optionsObject().accountNameImport,
 				cs, pswd
 			);
@@ -1220,10 +1220,6 @@ browser.tabs.onRemoved.addListener(async tid => {
 	contentTabs.delete(tid);
 	pgVanished(tid);
 });
-
-type Account = {
-	name: string;
-}
 
 async function
 getAccountMethod(url: string)
@@ -1416,10 +1412,10 @@ unhex(s: string)
 }
 
 async function
-getAccount(pbk: Uint8Array): Promise<EncryptedSecretKey>
+getAccount(pbk: Uint8Array): Promise<Account>
 {
 	const acc = await DB.getAccount(pbk);
-	return new EncryptedSecretKey(
+	return new Account(
 		acc.publicKey, acc.name,
 		acc.logN, acc.salt, acc.nonce,
 		acc.keySecurityByte, acc.ciphertext,
@@ -1579,7 +1575,7 @@ browser.runtime.onConnect.addListener(async p => {
 			case "generate":
 				// FOR DEVELOPMENT. REMOVE IT!
 				// console.log("background.ts: port:", m2.password);
-				const esk = await EncryptedSecretKey.generate(
+				const esk = await Account.generate(
 					ostt.optionsObject().accountName,
 					m2.password );
 				DB.addKeyPair(esk.toObject_563e7e39d4());
@@ -1632,7 +1628,7 @@ browser.runtime.onConnect.addListener(async p => {
 					"background: ON CONNECT: IMPORT PASSWORD:",
 					m2.secretKey, m2.password );
 				try {
-					const esk = await EncryptedSecretKey.fromCryptsec(
+					const esk = await Account.fromCryptsec(
 						ostt.optionsObject().accountNameImport,
 						m2.secretKey.dp, m2.password );
 					console.log(
@@ -1658,7 +1654,7 @@ browser.runtime.onConnect.addListener(async p => {
 				break;
 			}
 			case "importPasswordNsec": {
-				const esk = await EncryptedSecretKey.fromSec(
+				const esk = await Account.fromSec(
 					ostt.optionsObject().accountNameImport,
 					m2.secretKey.dp, m2.password, 0 );
 				try {
