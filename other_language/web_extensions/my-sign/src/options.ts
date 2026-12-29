@@ -251,7 +251,6 @@ const toSettings = getElement<HTMLButtonElement>("#to-settings");
 	await loadOptions(obj);
 
 	// LOG WRITE
-	browser.runtime.sendMessage({ method: "addLogTab" });
 	logOutput.textContent = await Log.toString();
 	scrollToBottom(logOutput); })();
 
@@ -486,7 +485,8 @@ openInTab.addEventListener("click", () => {
 
 if (__DEV__)
 	resetDatabaseButton.addEventListener("click", () => {
-		browser.runtime.sendMessage({ method: "resetDatabase" });
+		browser.runtime.sendMessage({
+			class: "Debug", method: "resetDatabase" });
 	});
 
 clientDeleteCancel.addEventListener("click", () => {

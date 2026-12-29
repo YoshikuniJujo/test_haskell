@@ -1,43 +1,31 @@
+import { Account, encodeSecretKey, type Event } from "./account.js";
 import { InputTabs } from "./inputTabs.js";
-import { Account, encodeSecretKey } from "./account.js";
-import type { Event } from "./account.js";
+import { OptionsState } from "./optionsState.js";
+import { selectOrToString, type OptionsObject } from "./optionsObject.js";
+import {
+	type Client, type ClientSummary, type ClientSummaryRaw,
+	type ClientResult, ClientSuccess, isClientError,
+	type OptionsTabTag, optionsTabTag,
+	type UUID, uuid, fromUuid, type Err, isError, orErr, err,
+	type AccountSettingsRadio, type KeyWithName,
+	EditClientMode, EditPermissionMode, EditProfileMode,
+	InvalidUrlPattern, UrlPatternMismatch } from "./types.js";
+import { Mutex } from "./mutex.js";
+import { requireUrl } from "./messageSender.js";
+import { isUrl, findKey } from "./tools.js";
+
+import * as Bech32 from "./codec/bech32.js";
+import * as SymmetricKeyCache from "./symmetricKeyCache.js";
 import * as DB from "./db.js";
 import * as Log from "./log.js";
 
-import * as Bech32 from "./codec/bech32.js";
-
-import type {
-	Client, ClientSummary, ClientSummaryRaw, ClientResult, OptionsTabTag,
-	UUID, Err, AccountSettingsRadio, KeyWithName } from "./types.js";
-
-import { isUrl, findKey } from "./tools.js";
-import {
-	optionsTabTag, uuid, fromUuid, isError,
-	ClientSuccess, InvalidUrlPattern, UrlPatternMismatch, isClientError,
-	EditClientMode, EditPermissionMode, EditProfileMode, orErr, err
-} from "./types.js";
-import { OptionsState } from "./optionsState.js";
-import { selectOrToString } from "./optionsObject.js";
-
-import { Mutex } from "./mutex.js";
-
-import type { OptionsObject } from "./optionsObject.js";
-
-import * as SymmetricKeyCache from "./symmetricKeyCache.js";
-
-import { requireUrl } from "./messageSender.js";
-
 Log.write("BACKGROUND BEGIN");
-
-const contentTabsMutex = new Mutex;
-const contentTabs = new Set<number>();
 
 const itbs = new InputTabs("input");
 const otbs = new InputTabs("options");
-
 const optionsStates: Map<string, OptionsState> = new Map();
-
-const clientUrls: Map<string, Set<{ url: string, tabId: number}>> = new Map();
+const contentTabs = new Set<number>();
+const contentTabsMutex = new Mutex;
 
 const initializeReady = (async () => {
 
@@ -64,16 +52,12 @@ const initializeReady = (async () => {
 
 })();
 
-browser.runtime.onMessage.addListener( (m, s) => {
+browser.runtime.onMessage.addListener((m, s) => {
 	if (typeof m.class === "undefined") return globalMethod(m, s);
 	else switch (m.class) {
-		case "Options":
-			console.log("background.ts: Options:", m);
-			return optionsMethod(m, s);
-		default:
-			console.log("no such class: ", m, s);
-	}
-});
+		case "Options": return optionsMethod(m, s);
+		case "Debug": return debugMethod(m, s);
+		default: console.log("no such class: ", m, s); } });
 
 type GlobalMethod =
 	| { method: "accountInfo"; }
@@ -81,15 +65,13 @@ type GlobalMethod =
 	| { method: "prepareSymmetricKey", pubKey: string; }
 	| { method: "registerSymmetricKey", pubKey: string, pswd: Uint8Array; }
 	| { method: "signEvent", pubKey: string, event: Event; }
+
 	| { method: "contentStarted" }
 	| { method: "clientChanged" }
+
 	| { method: "openSettings" }
-	| { method: "testOptionsSender" }
 	| { method: "openOptionsInTab" }
 	| { method: "prepareClient", clientUrl: string }
-	| { method: "addLogTab" }
-	| { method: "getClientsDev" }
-	| { method: "resetDatabase" }
 
 async function
 globalMethod(m: GlobalMethod, s: browser.runtime.MessageSender)
@@ -143,12 +125,6 @@ globalMethod(m: GlobalMethod, s: browser.runtime.MessageSender)
 
 			if (!ups && cl && s.tab?.id !== undefined) {
 
-				const urls = clientUrls.get(cl.uuid);
-				if (urls) urls.add({ url: s.url, tabId: s.tab.id});
-				else clientUrls.set(cl.uuid, new Set([{ url: s.url, tabId: s.tab.id}]));
-
-				console.log("background.ts: OPEN TYPE: clientUrls:", clientUrls);
-
 				console.log("background.ts: OPEN TYPE UUID:", cl.uuid);
 
 				const ex = await findKey(optionsStates, st => st.doesClientDetailOpen(uuid(cl.uuid)));
@@ -190,27 +166,6 @@ globalMethod(m: GlobalMethod, s: browser.runtime.MessageSender)
 			if (s.tab?.id === undefined) throw new Error("bad27");
 			if (c !== null) await browser.tabs.sendMessage(s.tab.id, { method: "clientReady", clientUrl: m.clientUrl });
 			else openOptionsByUrl(m.clientUrl, s.tab.id);
-			return;
-		case "addLogTab":
-			console.log("addLogTab");
-			if (s.tab?.id === undefined) throw backgroundError(
-				"addLogTab: no sender tab ID" );
-			return;
-		case "getClientsDev":
-			console.log("background.ts: getClientsDev");
-			const clnts = await DB.getClients();
-			console.log("background.ts: getClientsDev:", clnts);
-			return clientsSummary(clnts);
-		case "resetDatabase":
-			console.log("RESET DATABASE");
-			await DB.resetDatabase();
-			const tabs = await browser.tabs.query({});
-			tabs.forEach(tab => {
-				if (tab.id === undefined) return;
-				browser.tabs.reload(tab.id).catch(error => {
-					console.warn("Failed to reload tab:", tab.id, error);
-				});
-			});
 			return;
 	}
 }
@@ -1756,4 +1711,28 @@ openOptionsSet(stid: number | null)
 					await browser.tabs.remove(ot.id);
 				}
 				await browser.tabs.update(use, { active: true });
+}
+
+type DebugMethod =
+	| { class: "Debug", method: "resetDatabase" }
+
+async function
+debugMethod(m: DebugMethod, s: browser.runtime.MessageSender)
+{
+	switch (m.method) {
+		case "resetDatabase":
+			console.log("RESET DATABASE");
+			await DB.resetDatabase();
+			const tabs = await browser.tabs.query({});
+			await browser.runtime.sendMessage({
+				class: "Options",
+				direction: "signal", method: "update" });
+			tabs.forEach(tab => {
+				if (tab.id === undefined) return;
+				browser.tabs.reload(tab.id).catch(error => {
+					console.warn(
+						"Failed to reload tab:",
+						tab.id, error); }); });
+			return;
+	}
 }
