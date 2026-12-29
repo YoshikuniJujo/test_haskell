@@ -55,60 +55,33 @@ const initializeReady = (async () => {
 browser.runtime.onMessage.addListener((m, s) => {
 	if (typeof m.class === "undefined") return globalMethod(m, s);
 	else switch (m.class) {
+		case "Account": return accountMethod(m, s);
 		case "Options": return optionsMethod(m, s);
 		case "Debug": return debugMethod(m, s);
 		default: console.log("no such class: ", m, s); } });
 
 type GlobalMethod =
-	| { method: "accountInfo"; }
-	| { method: "publicKey"; kind: "get" | "sign" }
-	| { method: "prepareSymmetricKey", pubKey: string; }
-	| { method: "registerSymmetricKey", pubKey: string, pswd: Uint8Array; }
-	| { method: "signEvent", pubKey: string, event: Event; }
-
-	| { method: "contentStarted" }
 	| { method: "clientChanged" }
 
 	| { method: "openSettings" }
 	| { method: "openOptionsInTab" }
 	| { method: "prepareClient", clientUrl: string }
 
+type AccountMethod =
+	| { class: "Account", method: "accountInfo"; }
+	| { class: "Account", method: "publicKey"; kind: "get" | "sign" }
+	| { class: "Account", method: "prepareSymmetricKey", pubKey: string; }
+	| { class: "Account", method: "registerSymmetricKey",
+		pubKey: string, pswd: Uint8Array; }
+	| { class: "Account", method: "signEvent",
+		pubKey: string, event: Event; }
+	| { class: "Account", method: "contentStarted" }
+
 async function
 globalMethod(m: GlobalMethod, s: browser.runtime.MessageSender)
 {
 	console.log("message received", m);
 	switch (m.method) {
-		case "accountInfo": return accountInfo(requireUrl(s));
-		case "publicKey":
-			if (!s.tab) throw new Error("bad7");
-			if (s.tab.id === undefined) throw new Error("bad8");
-			if (!s.url) throw new Error("bad9");
-			return orErr(hex, await getPublicKey(s.url, m.kind));
-		case "prepareSymmetricKey":
-			if (!s.tab) throw new Error("bad10");
-			if (s.tab.id === undefined) throw new Error("bad11");
-			return qPswd(m.pubKey, s.tab.id);
-		case "registerSymmetricKey":
-			if (!s.tab) throw new Error("bad12");
-			if (s.tab.id === undefined) throw new Error("bad13");
-			return await rgSymkey(s.tab.id, m.pubKey);
-		case "signEvent": return signEvent(m.pubKey, m.event);
-		case "contentStarted":
-			if (!s.tab) throw new Error("background.ts: contentStarted: bad1");
-			if (s.tab.id === undefined) throw new Error(
-				"background.ts: contentStarted: bad2");
-			contentTabs.add(s.tab.id);
-
-			await contentTabsMutex.acquire();
-			try {
-				const { contentTabs: cts = new Set<number>() } = await browser.storage.session.get("contentTabs");
-				cts.add(s.tab.id);
-				await browser.storage.session.set({ contentTabs: cts });
-				console.log("background.ts: CONTENT STARTED:", cts, contentTabs) }
-			finally { contentTabsMutex.release(); }
-
-
-			return pgVanished(s.tab.id);
 		case "clientChanged": return broadcast({ method: "clientChanged" });
 		case "openSettings": {
 			await initializeReady;
@@ -167,6 +140,44 @@ globalMethod(m: GlobalMethod, s: browser.runtime.MessageSender)
 			if (c !== null) await browser.tabs.sendMessage(s.tab.id, { method: "clientReady", clientUrl: m.clientUrl });
 			else openOptionsByUrl(m.clientUrl, s.tab.id);
 			return;
+	}
+}
+
+async function
+accountMethod(m: AccountMethod, s: browser.runtime.MessageSender)
+{
+	switch (m.method) {
+		case "accountInfo": return accountInfo(requireUrl(s));
+		case "publicKey":
+			if (!s.tab) throw new Error("bad7");
+			if (s.tab.id === undefined) throw new Error("bad8");
+			if (!s.url) throw new Error("bad9");
+			return orErr(hex, await getPublicKey(s.url, m.kind));
+		case "prepareSymmetricKey":
+			if (!s.tab) throw new Error("bad10");
+			if (s.tab.id === undefined) throw new Error("bad11");
+			return qPswd(m.pubKey, s.tab.id);
+		case "registerSymmetricKey":
+			if (!s.tab) throw new Error("bad12");
+			if (s.tab.id === undefined) throw new Error("bad13");
+			return await rgSymkey(s.tab.id, m.pubKey);
+		case "signEvent": return signEvent(m.pubKey, m.event);
+		case "contentStarted":
+			if (!s.tab) throw new Error("background.ts: contentStarted: bad1");
+			if (s.tab.id === undefined) throw new Error(
+				"background.ts: contentStarted: bad2");
+			contentTabs.add(s.tab.id);
+
+			await contentTabsMutex.acquire();
+			try {
+				const { contentTabs: cts = new Set<number>() } = await browser.storage.session.get("contentTabs");
+				cts.add(s.tab.id);
+				await browser.storage.session.set({ contentTabs: cts });
+				console.log("background.ts: CONTENT STARTED:", cts, contentTabs) }
+			finally { contentTabsMutex.release(); }
+
+
+			return pgVanished(s.tab.id);
 	}
 }
 

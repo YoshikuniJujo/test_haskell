@@ -36,7 +36,8 @@ console.log("content.ts: before (async () => {");
 
 const ready = (async () => {
 	console.log("content.ts: before contentStarted");
-	await browser.runtime.sendMessage({ method: "contentStarted" });
+	await browser.runtime.sendMessage({
+		class: "Account", method: "contentStarted" });
 
 	console.log("content.ts: after contentStarted");
 
@@ -57,7 +58,8 @@ const ready = (async () => {
 	document.body.append(div);
 	div.popover = "manual";
 	div.showPopover();
-	account = await browser.runtime.sendMessage({ method: "accountInfo" });
+	account = await browser.runtime.sendMessage({
+		class: "Account", method: "accountInfo" });
 	console.log("*** content.ts: account =", account);
 
 	if (account !== null) {
@@ -146,7 +148,7 @@ const nostr = {
 				});
 
 				const v = await browser.runtime.sendMessage({
-					method: "publicKey", kind: "get"
+					class: "Account", method: "publicKey", kind: "get"
 				});
 				if (isErr(v)) {
 					rj(cloneInto(new Error(v.message), window));
@@ -174,7 +176,7 @@ const nostr = {
 				});
 
 				const pbk = await browser.runtime.sendMessage({
-					method: "publicKey", kind: "sign"
+					class: "Account", method: "publicKey", kind: "sign"
 				});
 				if (isErr(pbk)) {
 					rj(cloneInto(new Error(pbk.message), window));
@@ -187,9 +189,10 @@ const nostr = {
 						{ resolve: rs, reject: rj } );
 					console.log("signEvent: ", requestsWaitingForPassword);
 					browser.runtime.sendMessage({
-						method: "prepareSymmetricKey", pubKey: pbk });
+						class: "Account", method: "prepareSymmetricKey", pubKey: pbk });
 				});
 				const sig = await browser.runtime.sendMessage({
+					class: "Account",
 					method: "signEvent",
 					pubKey: pbk,
 					event: ev
@@ -224,7 +227,8 @@ browser.runtime.onMessage.addListener(async (m: Message) => { switch (m.method) 
 			m.pubKey, (wtr: RequestWaitingForPassword) => wtr.resolve()); break;
 	case "clientChanged":
 		console.log("content: clientChanged");
-		account = await browser.runtime.sendMessage({ method: "accountInfo" });
+		account = await browser.runtime.sendMessage({
+			class: "Account", method: "accountInfo" });
 		if (account === null) {
 			div.hidePopover();
 			div.hidden = true;

@@ -33,6 +33,7 @@ form.addEventListener("submit", async (event) => {
 	password = encodePassword(input.value);
 	input.value = "";
 	try {	const ok = await browser.runtime.sendMessage({
+			class: "Account",
 			method: "registerSymmetricKey", pubKey });
 		if (!ok) { error.hidden = false; input.value = ""; } }
 	catch(e) { password.fill(0); throw e; }
