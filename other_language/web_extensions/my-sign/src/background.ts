@@ -1,5 +1,5 @@
 import { InputTabs } from "./inputTabs.js";
-import { EncryptedSecretKey, encodeSecretKey } from "./crypto/ncryptsec.js";
+import { EncryptedSecretKey, encodeSecretKey } from "./crypto/encryptedSec.js";
 import * as DB from "./db.js";
 import * as Log from "./log.js";
 

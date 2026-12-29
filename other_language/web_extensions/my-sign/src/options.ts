@@ -19,7 +19,7 @@ import {
 	isError,
 	accountToPublicKeyOption, permissionObjectToRadio,
 	permissionValueToRadio } from "./types.js";
-import { EncryptedSecretKey } from "./crypto/ncryptsec.js";
+import { EncryptedSecretKey } from "./crypto/encryptedSec.js";
 import * as Log from "./log.js"
 import { getElement, scrollToBottom } from "./domTools.js";
 import { toHex, fromHex } from "./tools.js";
