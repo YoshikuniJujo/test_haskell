@@ -25,7 +25,6 @@ import type { OptionsObject } from "./optionsObject.js";
 
 import * as SymmetricKeyCache from "./symmetricKeyCache.js";
 
-console.log("background.js");
 Log.write("BACKGROUND BEGIN");
 
 const contentTabsMutex = new Mutex;
@@ -33,13 +32,10 @@ const contentTabs = new Set<number>();
 
 const itbs = new InputTabs("input");
 const otbs = new InputTabs("options");
-const stbs = new InputTabs("ncryptsec");
 
 const optionsStates: Map<string, OptionsState> = new Map();
 
 const clientUrls: Map<string, Set<{ url: string, tabId: number}>> = new Map();
-
-const ncryptsecs: Map<string, Uint8Array> = new Map();
 
 const initializeReady = (async () => {
 
@@ -1028,7 +1024,6 @@ type GlobalMethod =
 	| { method: "addLogTab" }
 	| { method: "getClientsDev" }
 	| { method: "resetDatabase" }
-	| { method: "createAccountFromNcryptsec" }
 
 	/*
 type Client = {
@@ -1164,49 +1159,6 @@ globalMethod(m: GlobalMethod, s: browser.runtime.MessageSender)
 					console.warn("Failed to reload tab:", tab.id, error);
 				});
 			});
-			return;
-		case "createAccountFromNcryptsec":
-			console.log(
-				"background.ts: CREATE ACCOUNT FROM NCRYPTSEC:" +
-				" message source:",
-				s.tab?.id
-			);
-			if (s.tab?.id === undefined) throw new Error("bad");
-			const pswd = await browser.tabs.sendMessage(s.tab.id, {
-				from: "background",
-				method: "password"
-			});
-
-			// FOR DEBUG. DELETE IT!!!
-			console.log("background.ts: CREATE ACCOUNT FROM NCRYPTSEC: pswd =", pswd);
-
-			const hsh = await stbs.key(s.tab.id);
-			console.log(hsh);
-			if (!hsh) throw new Error("bad");
-
-			const tid = (await stbs.sources(s.tab.id))[0];
-			console.log(tid);
-			console.log(otbs);
-			console.log(await otbs.keyInputTabs());
-			if (!tid) throw new Error("bad");
-			const id = (await otbs.key(tid));
-			if (!id) throw new Error("bad: hello");
-			console.log(id);
-			const ostt = optionsStates.get(id);
-			if (!ostt) throw new Error("bad: world");
-			console.log("ostt =", ostt);
-
-			// FOR DEBUG. REMOVE IT!!!
-			console.log("background.ts: CREATE ACCOUNT FROM NCRYPTSEC:" +
-				" ncryptsecs =", ncryptsecs);
-			const cs = ncryptsecs.get(hsh);
-			if (!cs) throw new Error("bad");
-			const esk = await Account.fromCryptsec(
-				ostt.optionsObject().accountNameImport,
-				cs, pswd
-			);
-			console.log(esk);
-			await DB.addKeyPair(esk.toObject_563e7e39d4());
 			return;
 	}
 }
@@ -1518,7 +1470,6 @@ backgroundError(msg: string)
 
 type GenerateMessage =
 	| { method: "generate", password: Uint8Array }
-	| { method: "import", secretKey: Bech32.Bech32 }
 	| { method: "importNew", secretKey: string }
 	| { method: "importPassword",
 		secretKey: Bech32.Bech32, password: Uint8Array }
@@ -1555,24 +1506,6 @@ browser.runtime.onConnect.addListener(async p => {
 					class: "Options",
 					direction: "signal",
 					method: "update" });
-				break;
-			case "import":
-				// FOR DEVELOPMENT. REMOVE IT!
-				console.log("background: ON CONNECT: IMPORT:", m2.secretKey);
-				const it = await browser.tabs.create({
-					active: false,
-					url: browser.runtime.getURL(
-						"inputNcryptsec.html?" +
-						"accountName=" + encodeURIComponent("foobar") +
-						"&publicKey=" + encodeURIComponent("barbaz") ) });
-				if (it.id === undefined) throw new Error("bad");
-				if (p.sender?.tab?.id === undefined) throw new Error("bad");
-				const use = await stbs.assign(
-					await sha256hash(m2.secretKey.dp), p.sender.tab.id, it.id );
-				ncryptsecs.set(await sha256hash(m2.secretKey.dp), m2.secretKey.dp);
-				if (use !== it.id) await browser.tabs.remove(it.id);
-				await browser.tabs.update(use, { active: true });
-//				const port = browser.tabs.connect(it.id, { name: "readPassword_import" });
 				break;
 			case "importNew":
 				console.log("background: ON CONNECT: IMPORT NEW:", m2.secretKey);
