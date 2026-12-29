@@ -11,7 +11,7 @@ import {
 	EditClientMode, EditPermissionMode, EditProfileMode,
 	InvalidUrlPattern, UrlPatternMismatch } from "./types.js";
 import { Mutex } from "./mutex.js";
-import { requireUrl } from "./messageSender.js";
+import { requireUrl, requireTabId } from "./messageSender.js";
 import { isUrl, findKey } from "./tools.js";
 
 import * as Bech32 from "./codec/bech32.js";
@@ -28,29 +28,9 @@ const contentTabs = new Set<number>();
 const contentTabsMutex = new Mutex;
 
 const initializeReady = (async () => {
-
-	const cst = await DB.getCurrentSet();
-	console.log("background.ts: CURRENT SET:", cst);
-	if (cst === undefined) throw new Error("background.ts: no current set");
-	console.log("background.ts: CURRENT SET:", await DB.getSet(cst));
-
-	console.log("background.ts: ALL PERMISSIONS:", await DB.getAllPermissions());
-
-	const ots = [...(await otbs.keyInputTabs())]
-		.filter(([key]) => key !== "browser")
-		.map(([, value]) => value);
-	Log.write(`Options tabs: ${ots}`);
-
-	Log.write(`Options Tabs:, ${await otbs.keys()}`);
-
 	for (const k of await otbs.keys()) {
-		const os = new OptionsState(optionsTabTag(k));
-		await os.restore();
-		await optionsStates.set(k, os);
-	};
-	Log.write(`BACKGROUND: optionsStates: ${optionsStates}`);
-
-})();
+		const ostt = new OptionsState(optionsTabTag(k));
+		await ostt.restore(); await optionsStates.set(k, ostt); } })();
 
 browser.runtime.onMessage.addListener((m, s) => {
 	switch (m.class) {
@@ -60,51 +40,26 @@ browser.runtime.onMessage.addListener((m, s) => {
 		default: console.log("no such class: ", m, s); } });
 
 type AccountMethod =
-	| { class: "Account", method: "accountInfo"; }
+	| { class: "Account", method: "accInfo"; }
 	| { class: "Account", method: "publicKey"; kind: "get" | "sign" }
-	| { class: "Account", method: "prepareSymmetricKey", pubKey: string; }
-	| { class: "Account", method: "registerSymmetricKey",
+	| { class: "Account", method: "prepSymKey", pubKey: string; }
+	| { class: "Account", method: "regSymKey",
 		pubKey: string, pswd: Uint8Array; }
-	| { class: "Account", method: "signEvent",
-		pubKey: string, event: Event; }
+	| { class: "Account", method: "signEv", pubKey: string, event: Event; }
 	| { class: "Account", method: "contentStarted" }
 
 async function
 accountMethod(m: AccountMethod, s: browser.runtime.MessageSender)
 {
+	const surl = requireUrl(s);
+	const stid = requireTabId(s);
 	switch (m.method) {
-		case "accountInfo": return accountInfo(requireUrl(s));
-		case "publicKey":
-			if (!s.tab) throw new Error("bad7");
-			if (s.tab.id === undefined) throw new Error("bad8");
-			if (!s.url) throw new Error("bad9");
-			return orErr(hex, await getPublicKey(s.url, m.kind));
-		case "prepareSymmetricKey":
-			if (!s.tab) throw new Error("bad10");
-			if (s.tab.id === undefined) throw new Error("bad11");
-			return qPswd(m.pubKey, s.tab.id);
-		case "registerSymmetricKey":
-			if (!s.tab) throw new Error("bad12");
-			if (s.tab.id === undefined) throw new Error("bad13");
-			return await rgSymkey(s.tab.id, m.pubKey);
-		case "signEvent": return signEvent(m.pubKey, m.event);
-		case "contentStarted":
-			if (!s.tab) throw new Error("background.ts: contentStarted: bad1");
-			if (s.tab.id === undefined) throw new Error(
-				"background.ts: contentStarted: bad2");
-			contentTabs.add(s.tab.id);
-
-			await contentTabsMutex.acquire();
-			try {
-				const { contentTabs: cts = new Set<number>() } = await browser.storage.session.get("contentTabs");
-				cts.add(s.tab.id);
-				await browser.storage.session.set({ contentTabs: cts });
-				console.log("background.ts: CONTENT STARTED:", cts, contentTabs) }
-			finally { contentTabsMutex.release(); }
-
-
-			return pgVanished(s.tab.id);
-	}
+		case "accInfo": return accountInfo(surl);
+		case "publicKey": return orErr(hex, await pubKey(surl, m.kind));
+		case "prepSymKey": return qPswd(m.pubKey, stid);
+		case "regSymKey": return await rgSymkey(stid, m.pubKey);
+		case "signEv": return signEvent(m.pubKey, m.event);
+		case "contentStarted": return contentStarted(stid); }
 }
 
 async function
@@ -129,7 +84,7 @@ accountInfo(url: string)
 }
 
 async function
-getPublicKey(url: string, knd: "get" | "sign"): Promise<Uint8Array | Err>
+pubKey(url: string, knd: "get" | "sign"): Promise<Uint8Array | Err>
 {
 	console.log("background.ts: GET PUBLIC KEY");
 	const pbk = await getAccountPublicKey();
@@ -1222,6 +1177,19 @@ signEvent(pbk: string, evt: Event)
 }
 
 async function
+contentStarted(stid: number)
+{
+	await contentTabsMutex.acquire();
+	try {	contentTabs.add(stid);
+		const { contentTabs: cts = new Set<number>() } =
+			await browser.storage.session.get("contentTabs" );
+		cts.add(stid);
+		await browser.storage.session.set({ contentTabs: cts }); }
+	finally { contentTabsMutex.release(); }
+	return pgVanished(stid);
+}
+
+async function
 getClientNoProfile(url: string): Promise<ClientSummaryRaw|null>
 {
 	console.log("background.ts: GET CLIENT: BEGIN:", url);
@@ -1281,8 +1249,7 @@ qPswd(pk: string, st: number)
 function
 hex(bs: Iterable<number>): string
 {
-	return [...bs]
-		.map(b => b.toString(16).padStart(2, "0")).join("");
+	return [...bs].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
 function

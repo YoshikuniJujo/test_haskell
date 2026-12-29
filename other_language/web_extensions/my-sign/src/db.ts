@@ -1064,14 +1064,18 @@ putSet(set: ClientSet): Promise<PutSetResult>
 }
 
 export async function
-getCurrentSet(): Promise<string | undefined>
+getCurrentSet(): Promise<string>
 {
 	const db = await open();
 
 	return new Promise((rs, rj) => {
 		const tx = db.transaction("current-set", "readonly");
 		const req = tx.objectStore("current-set").get(unit);
-		tx.oncomplete = () => rs(req.result);
+		tx.oncomplete = () => {
+			if (req.result === undefined)
+				rj(new Error("No current set"));
+			else	rs(req.result)
+			};
 		tx.onerror = () => rj(tx.error); });
 }
 

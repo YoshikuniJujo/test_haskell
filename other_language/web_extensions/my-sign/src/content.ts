@@ -59,7 +59,7 @@ const ready = (async () => {
 	div.popover = "manual";
 	div.showPopover();
 	account = await browser.runtime.sendMessage({
-		class: "Account", method: "accountInfo" });
+		class: "Account", method: "accInfo" });
 	console.log("*** content.ts: account =", account);
 
 	if (account !== null) {
@@ -191,11 +191,11 @@ const nostr = {
 						{ resolve: rs, reject: rj } );
 					console.log("signEvent: ", requestsWaitingForPassword);
 					browser.runtime.sendMessage({
-						class: "Account", method: "prepareSymmetricKey", pubKey: pbk });
+						class: "Account", method: "prepSymKey", pubKey: pbk });
 				});
 				const sig = await browser.runtime.sendMessage({
 					class: "Account",
-					method: "signEvent",
+					method: "signEv",
 					pubKey: pbk,
 					event: ev
 				});
@@ -231,7 +231,7 @@ browser.runtime.onMessage.addListener(async (m: Message) => { switch (m.method) 
 	case "clientChanged":
 		console.log("content: clientChanged");
 		account = await browser.runtime.sendMessage({
-			class: "Account", method: "accountInfo" });
+			class: "Account", method: "accInfo" });
 		if (account === null) {
 			div.hidePopover();
 			div.hidden = true;
