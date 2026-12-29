@@ -15,7 +15,6 @@ GlobalMethod
 ### others
 
 * contentStarted
-* clientChanged
 * openSettings
 * testOptionsSender
 * openOptionsInTab
@@ -37,7 +36,6 @@ GlobalMethod
 
 #### Options
 
-* clientChanged
 * openSettings
 * openOptionsInTab
 * prepareClient

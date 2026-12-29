@@ -144,6 +144,7 @@ const nostr = {
 						waitingForClient, url,
 						{ resolve: rs, reject: rj } );
 					browser.runtime.sendMessage({
+						class: "Options",
 						method: "prepareClient", clientUrl: url });
 				});
 
@@ -172,6 +173,7 @@ const nostr = {
 						waitingForClient, url,
 						{ resolve: rs, reject: rj } );
 					browser.runtime.sendMessage({
+						class: "Options",
 						method: "prepareClient", clientUrl: url });
 				});
 
@@ -206,7 +208,8 @@ const nostr = {
 
 div.addEventListener("click", () => {
 	console.log("DIV CLICKED");
-	browser.runtime.sendMessage({ method: "openSettings" });
+	browser.runtime.sendMessage({
+		class: "Options", method: "openSettings" });
 });
 
 type Message =

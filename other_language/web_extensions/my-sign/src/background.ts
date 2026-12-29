@@ -53,17 +53,11 @@ const initializeReady = (async () => {
 })();
 
 browser.runtime.onMessage.addListener((m, s) => {
-	if (typeof m.class === "undefined") return globalMethod(m, s);
-	else switch (m.class) {
+	switch (m.class) {
 		case "Account": return accountMethod(m, s);
 		case "Options": return optionsMethod(m, s);
 		case "Debug": return debugMethod(m, s);
 		default: console.log("no such class: ", m, s); } });
-
-type GlobalMethod =
-	| { method: "openSettings" }
-	| { method: "openOptionsInTab" }
-	| { method: "prepareClient", clientUrl: string }
 
 type AccountMethod =
 	| { class: "Account", method: "accountInfo"; }
@@ -74,71 +68,6 @@ type AccountMethod =
 	| { class: "Account", method: "signEvent",
 		pubKey: string, event: Event; }
 	| { class: "Account", method: "contentStarted" }
-
-async function
-globalMethod(m: GlobalMethod, s: browser.runtime.MessageSender)
-{
-	console.log("message received", m);
-	switch (m.method) {
-		case "openSettings": {
-			await initializeReady;
-
-			console.log("background: openSettings");
-			console.log("background.ts: !!! OPEN SETTINGS !!!");
-			console.log(s.url);
-
-			const ups = await DB.getUseClientSet();
-			console.log("background.ts: OPEN SETTINGS: USE CLIENT SET:", ups);
-			if (!s.url) throw new Error("bad14");
-			const cl = await getClient(s.url);
-			console.log("background.ts: OPEN SETTINGS: URL and CLIENT:", s.url, cl);
-
-			if (!ups && cl && s.tab?.id !== undefined) {
-
-				console.log("background.ts: OPEN TYPE UUID:", cl.uuid);
-
-				const ex = await findKey(optionsStates, st => st.doesClientDetailOpen(uuid(cl.uuid)));
-				console.log(ex);
-
-				if (ex) {
-					console.log(ex);
-					if (ex === undefined) throw new Error("badC");
-					const tb = await otbs.tab(ex);
-					if (tb) {
-						console.log(tb);
-						console.log(otbs);
-						console.log(await otbs.keyInputTabs());
-						if (tb === null) throw new Error("badD");
-						browser.tabs.update(tb, { active: true });
-						return; }
-				}
-
-			}
-
-			if (await DB.getUseClientSet()) {
-				if (!s.tab?.id) throw new Error("badbad");
-				openOptionsSet(s.tab.id);
-			}
-			else if (cl) {
-				if (!s.tab?.id) throw new Error("bad19");
-				openOptionsByUuid(cl.uuid, s.tab.id); }
-			return;
-		}
-		case "openOptionsInTab":
-			await openOptionsInTab()
-			return;
-
-		case "prepareClient":
-			console.log("background: prepareClient");
-			const c = await getClient(m.clientUrl);
-			const c2 = await getClientNoProfile(m.clientUrl);
-			console.log("background: getClient return: ", c);
-			if (s.tab?.id === undefined) throw new Error("bad27");
-			if (c !== null) await browser.tabs.sendMessage(s.tab.id, { method: "clientReady", clientUrl: m.clientUrl });
-			else openOptionsByUrl(m.clientUrl, s.tab.id);
-			return;
-	}
-}
 
 async function
 accountMethod(m: AccountMethod, s: browser.runtime.MessageSender)
@@ -240,6 +169,9 @@ getPublicKey(url: string, knd: "get" | "sign"): Promise<Uint8Array | Err>
 }
 
 type OptionsMethod =
+	| { class: "Options"; method: "openOptionsInTab"; }
+	| { class: "Options"; method: "openSettings"; }
+	| { class: "Options"; method: "prepareClient"; clientUrl: string; }
 	| { class: "Options"; method: "documentInput"; }
 	| { class: "Options"; method: "optionsObject" }
 	| { class: "Options"; method: "optionsBegin" }
@@ -368,6 +300,62 @@ optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
 {
 	console.log("background.ts: OPTIONS METHOD:", m);
 	switch(m.method) {
+		case "openSettings": {
+			await initializeReady;
+
+			console.log("background: openSettings");
+			console.log("background.ts: !!! OPEN SETTINGS !!!");
+			console.log(s.url);
+
+			const ups = await DB.getUseClientSet();
+			console.log("background.ts: OPEN SETTINGS: USE CLIENT SET:", ups);
+			if (!s.url) throw new Error("bad14");
+			const cl = await getClient(s.url);
+			console.log("background.ts: OPEN SETTINGS: URL and CLIENT:", s.url, cl);
+
+			if (!ups && cl && s.tab?.id !== undefined) {
+
+				console.log("background.ts: OPEN TYPE UUID:", cl.uuid);
+
+				const ex = await findKey(optionsStates, st => st.doesClientDetailOpen(uuid(cl.uuid)));
+				console.log(ex);
+
+				if (ex) {
+					console.log(ex);
+					if (ex === undefined) throw new Error("badC");
+					const tb = await otbs.tab(ex);
+					if (tb) {
+						console.log(tb);
+						console.log(otbs);
+						console.log(await otbs.keyInputTabs());
+						if (tb === null) throw new Error("badD");
+						browser.tabs.update(tb, { active: true });
+						return; }
+				}
+
+			}
+
+			if (await DB.getUseClientSet()) {
+				if (!s.tab?.id) throw new Error("badbad");
+				openOptionsSet(s.tab.id);
+			}
+			else if (cl) {
+				if (!s.tab?.id) throw new Error("bad19");
+				openOptionsByUuid(cl.uuid, s.tab.id); }
+			return;
+		}
+		case "openOptionsInTab":
+			await openOptionsInTab()
+			return;
+		case "prepareClient":
+			console.log("background: prepareClient");
+			const c = await getClient(m.clientUrl);
+			const c2 = await getClientNoProfile(m.clientUrl);
+			console.log("background: getClient return: ", c);
+			if (s.tab?.id === undefined) throw new Error("bad27");
+			if (c !== null) await browser.tabs.sendMessage(s.tab.id, { method: "clientReady", clientUrl: m.clientUrl });
+			else openOptionsByUrl(m.clientUrl, s.tab.id);
+			return;
 		case "documentInput": {
 			console.trace();
 			console.log("background.ts: optionsMethod: DOCUMENT INPUT");

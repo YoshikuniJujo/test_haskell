@@ -480,7 +480,7 @@ useClientSet.addEventListener("change", async () => {
 })
 
 openInTab.addEventListener("click", () => {
-	browser.runtime.sendMessage({ method: "openOptionsInTab" });
+	browser.runtime.sendMessage({ class: "Options", method: "openOptionsInTab" });
 });
 
 if (__DEV__)
