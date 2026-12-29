@@ -2,9 +2,9 @@ import { scryptAsync } from '@noble/hashes/scrypt.js';
 import { randomBytes } from "@noble/hashes/utils.js";
 import { xchacha20poly1305 } from '@noble/ciphers/chacha.js'
 import { schnorr } from "@noble/secp256k1";
-import * as Bech32 from "../codec/bech32.js";
+import * as Bech32 from "./codec/bech32.js";
 
-import * as Schnorr from "../sign/schnorr.js"
+import * as Schnorr from "./sign/schnorr.js"
 
 type Encrypted = {
 	version: number,
