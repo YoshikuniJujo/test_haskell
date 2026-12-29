@@ -1,5 +1,5 @@
-import { generate, verify } from './polymod.js';
-import * as W from './word.js';
+import { generate, verify } from './bech32/polymod.js';
+import * as W from './bech32/word.js';
 
 const charset = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
 
