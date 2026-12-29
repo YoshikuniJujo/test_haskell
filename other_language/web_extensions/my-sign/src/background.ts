@@ -6,15 +6,13 @@ import * as Log from "./log.js";
 
 import * as Bech32 from "./codec/bech32.js";
 
-import { addToArrayMap, forEachValues } from "./mapArray.js";
-
 import type {
 	Client, ClientSummary, ClientSummaryRaw, ClientResult, OptionsTabTag,
 	UUID, Err, AccountSettingsRadio, KeyWithName } from "./types.js";
 
-import { isUrl, findKey, camelToSnake } from "./tools.js";
+import { isUrl, findKey } from "./tools.js";
 import {
-	optionsTabTag, uuid, fromUuid, isError, error, success,
+	optionsTabTag, uuid, fromUuid, isError,
 	ClientSuccess, InvalidUrlPattern, UrlPatternMismatch, isClientError,
 	EditClientMode, EditPermissionMode, EditProfileMode, orErr, err
 } from "./types.js";
@@ -167,8 +165,6 @@ browser.tabs.onRemoved.addListener(async tid => {
 	contentTabs.delete(tid);
 	pgVanished(tid);
 });
-
-const requestsWAitingForClient = new Map();
 
 const ports = new Map();
 
@@ -1058,7 +1054,7 @@ globalMethod(m: GlobalMethod, s: browser.runtime.MessageSender)
 			if (!s.tab) throw new Error("bad7");
 			if (s.tab.id === undefined) throw new Error("bad8");
 			if (!s.url) throw new Error("bad9");
-			return orErr(hex, await getPublicKey(s.url, s.tab.id, m.kind));
+			return orErr(hex, await getPublicKey(s.url, m.kind));
 		case "prepareSymmetricKey":
 			if (!s.tab) throw new Error("bad10");
 			if (s.tab.id === undefined) throw new Error("bad11");
@@ -1297,7 +1293,7 @@ signEvent(pbk: string, evt: Event)
 }
 
 async function
-getPublicKey(url: string, tid: number, knd: "get" | "sign"): Promise<Uint8Array | Err>
+getPublicKey(url: string, knd: "get" | "sign"): Promise<Uint8Array | Err>
 {
 	console.log("background.ts: GET PUBLIC KEY");
 	const pbk = await getAccountPublicKey();
@@ -1506,16 +1502,6 @@ pgVanished(vt: number)
 }
 
 function
-ensurePort(tabId: number)
-{
-	let port = ports.get(tabId);
-	if (port) return port;
-	port = browser.tabs.connect(tabId);
-	setPort(tabId, port);
-	return port;
-}
-
-function
 setPort(tabId: number, port: browser.runtime.Port)
 {
 	ports.set(tabId, port);
@@ -1528,14 +1514,6 @@ function
 backgroundError(msg: string)
 {
 	new Error(`background.ts: ${msg}`);
-}
-
-async function
-getOptionsTabTag(tid: number): Promise<OptionsTabTag | null>
-{
-	const id = await otbs.key(tid);
-	if (id === null) return null;
-	else return optionsTabTag(id);
 }
 
 type GenerateMessage =
@@ -1727,7 +1705,6 @@ clientSubmitted(s: browser.runtime.MessageSender)
 	const tag = optionsTabTag(mid);
 	console.log("background.ts: clientSubmited: tag =", tag);
 	if (tag.openType !== "url") return;
-	const ostt = await optionsStateFromSender(s);
 
 	const sts = await otbs.complete(mid, s.tab.id);
 	for (const st of sts)
@@ -1739,67 +1716,6 @@ clientSubmitted(s: browser.runtime.MessageSender)
 	if (s.tab.id === undefined) throw new Error("bad32");
 	await browser.tabs.remove(s.tab.id);
 	return;
-}
-
-async function
-download(flnm: string, cnt: string): Promise<void>
-{
-	console.log("background.ts: download BEGIN");
-	const blob = new Blob([cnt], { type: "text/plain" });
-	const url = URL.createObjectURL(blob);
-
-	let downloadId: number | undefined;
-	let state: "complete" | "interrupted" | undefined;
-
-	const { promise: pr, resolve: rs, reject: rj } =
-		Promise.withResolvers();
-
-	const listener = (delta: browser.downloads._OnChangedDownloadDelta) => {
-		if (delta.id !== downloadId) return;
-
-		if (delta.state?.current === "complete") {
-			state = "complete";
-			rs(undefined);
-		} else if (delta.state?.current === "interrupted") {
-			state = "interrupted";
-			rj(new Error("Download interrupted"));
-		}
-	};
-
-	browser.downloads.onChanged.addListener(listener);
-
-	console.log("background.ts: download: before try");
-
-	try {
-		downloadId = await browser.downloads.download({
-//			url, filename: flnm, saveAs: true });
-			url, filename: flnm, saveAs: false });
-
-		console.log("background.ts: after browser.downloads.download");
-
-		const [item] = await browser.downloads.search({ id: downloadId });
-
-		console.log("background.ts: after browser.downloads.search");
-
-		if (item?.state === "complete") {
-			state = "complete";
-			rs(undefined);
-		} else if (item?.state === "interrupted") {
-			state = "interrupted";
-			rj(new Error("Download interrupted"));
-		}
-
-		if (state === undefined) await pr;
-	}
-	catch (e) {
-		console.log("background.ts: download: catch:", e);
-	}
-	finally {
-		console.log("background.ts: download: finally");
-		browser.downloads.onChanged.removeListener(listener);
-		URL.revokeObjectURL(url);
-	}
-	console.log("background.ts: download END");
 }
 
 function

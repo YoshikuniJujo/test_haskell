@@ -322,7 +322,7 @@ updatev18v19(db: IDBDatabase, tx: IDBTransaction)
 }
 
 function
-updatev19v20(db: IDBDatabase, tx: IDBTransaction)
+updatev19v20(_db: IDBDatabase, tx: IDBTransaction)
 {
 	tx.objectStore("sets").createIndex("name", "name", { unique: true });
 }
