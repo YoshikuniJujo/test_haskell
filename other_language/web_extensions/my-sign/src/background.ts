@@ -61,8 +61,6 @@ browser.runtime.onMessage.addListener((m, s) => {
 		default: console.log("no such class: ", m, s); } });
 
 type GlobalMethod =
-	| { method: "clientChanged" }
-
 	| { method: "openSettings" }
 	| { method: "openOptionsInTab" }
 	| { method: "prepareClient", clientUrl: string }
@@ -82,7 +80,6 @@ globalMethod(m: GlobalMethod, s: browser.runtime.MessageSender)
 {
 	console.log("message received", m);
 	switch (m.method) {
-		case "clientChanged": return broadcast({ method: "clientChanged" });
 		case "openSettings": {
 			await initializeReady;
 
