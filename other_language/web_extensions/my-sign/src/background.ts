@@ -25,6 +25,8 @@ import type { OptionsObject } from "./optionsObject.js";
 
 import * as SymmetricKeyCache from "./symmetricKeyCache.js";
 
+import { requireUrl } from "./messageSender.js";
+
 Log.write("BACKGROUND BEGIN");
 
 const contentTabsMutex = new Mutex;
@@ -64,8 +66,6 @@ const initializeReady = (async () => {
 
 browser.runtime.onMessage.addListener( (m, s) => {
 	if (typeof m.class === "undefined") return globalMethod(m, s);
-//	else if (typeof m.instance === "undefined")
-//		throw Error("It need a instance if a class is defined.");
 	else switch (m.class) {
 		case "Options":
 			console.log("background.ts: Options:", m);
@@ -74,6 +74,207 @@ browser.runtime.onMessage.addListener( (m, s) => {
 			console.log("no such class: ", m, s);
 	}
 });
+
+type GlobalMethod =
+	| { method: "accountInfo"; }
+	| { method: "publicKey"; kind: "get" | "sign" }
+	| { method: "prepareSymmetricKey", pubKey: string; }
+	| { method: "registerSymmetricKey", pubKey: string, pswd: Uint8Array; }
+	| { method: "signEvent", pubKey: string, event: Event; }
+	| { method: "contentStarted" }
+	| { method: "clientChanged" }
+	| { method: "openSettings" }
+	| { method: "testOptionsSender" }
+	| { method: "openOptionsInTab" }
+	| { method: "prepareClient", clientUrl: string }
+	| { method: "addLogTab" }
+	| { method: "getClientsDev" }
+	| { method: "resetDatabase" }
+
+async function
+globalMethod(m: GlobalMethod, s: browser.runtime.MessageSender)
+{
+	console.log("message received", m);
+	switch (m.method) {
+		case "accountInfo": return accountInfo(requireUrl(s));
+		case "publicKey":
+			if (!s.tab) throw new Error("bad7");
+			if (s.tab.id === undefined) throw new Error("bad8");
+			if (!s.url) throw new Error("bad9");
+			return orErr(hex, await getPublicKey(s.url, m.kind));
+		case "prepareSymmetricKey":
+			if (!s.tab) throw new Error("bad10");
+			if (s.tab.id === undefined) throw new Error("bad11");
+			return qPswd(m.pubKey, s.tab.id);
+		case "registerSymmetricKey":
+			if (!s.tab) throw new Error("bad12");
+			if (s.tab.id === undefined) throw new Error("bad13");
+			return await rgSymkey(s.tab.id, m.pubKey);
+		case "signEvent": return signEvent(m.pubKey, m.event);
+		case "contentStarted":
+			if (!s.tab) throw new Error("background.ts: contentStarted: bad1");
+			if (s.tab.id === undefined) throw new Error(
+				"background.ts: contentStarted: bad2");
+			contentTabs.add(s.tab.id);
+
+			await contentTabsMutex.acquire();
+			try {
+				const { contentTabs: cts = new Set<number>() } = await browser.storage.session.get("contentTabs");
+				cts.add(s.tab.id);
+				await browser.storage.session.set({ contentTabs: cts });
+				console.log("background.ts: CONTENT STARTED:", cts, contentTabs) }
+			finally { contentTabsMutex.release(); }
+
+
+			return pgVanished(s.tab.id);
+		case "clientChanged": return broadcast({ method: "clientChanged" });
+		case "openSettings": {
+			await initializeReady;
+
+			console.log("background: openSettings");
+			console.log("background.ts: !!! OPEN SETTINGS !!!");
+			console.log(s.url);
+
+			const ups = await DB.getUseClientSet();
+			console.log("background.ts: OPEN SETTINGS: USE CLIENT SET:", ups);
+			if (!s.url) throw new Error("bad14");
+			const cl = await getClient(s.url);
+			console.log("background.ts: OPEN SETTINGS: URL and CLIENT:", s.url, cl);
+
+			if (!ups && cl && s.tab?.id !== undefined) {
+
+				const urls = clientUrls.get(cl.uuid);
+				if (urls) urls.add({ url: s.url, tabId: s.tab.id});
+				else clientUrls.set(cl.uuid, new Set([{ url: s.url, tabId: s.tab.id}]));
+
+				console.log("background.ts: OPEN TYPE: clientUrls:", clientUrls);
+
+				console.log("background.ts: OPEN TYPE UUID:", cl.uuid);
+
+				const ex = await findKey(optionsStates, st => st.doesClientDetailOpen(uuid(cl.uuid)));
+				console.log(ex);
+
+				if (ex) {
+					console.log(ex);
+					if (ex === undefined) throw new Error("badC");
+					const tb = await otbs.tab(ex);
+					if (tb) {
+						console.log(tb);
+						console.log(otbs);
+						console.log(await otbs.keyInputTabs());
+						if (tb === null) throw new Error("badD");
+						browser.tabs.update(tb, { active: true });
+						return; }
+				}
+
+			}
+
+			if (await DB.getUseClientSet()) {
+				if (!s.tab?.id) throw new Error("badbad");
+				openOptionsSet(s.tab.id);
+			}
+			else if (cl) {
+				if (!s.tab?.id) throw new Error("bad19");
+				openOptionsByUuid(cl.uuid, s.tab.id); }
+			return;
+		}
+		case "openOptionsInTab":
+			await openOptionsInTab()
+			return;
+
+		case "prepareClient":
+			console.log("background: prepareClient");
+			const c = await getClient(m.clientUrl);
+			const c2 = await getClientNoProfile(m.clientUrl);
+			console.log("background: getClient return: ", c);
+			if (s.tab?.id === undefined) throw new Error("bad27");
+			if (c !== null) await browser.tabs.sendMessage(s.tab.id, { method: "clientReady", clientUrl: m.clientUrl });
+			else openOptionsByUrl(m.clientUrl, s.tab.id);
+			return;
+		case "addLogTab":
+			console.log("addLogTab");
+			if (s.tab?.id === undefined) throw backgroundError(
+				"addLogTab: no sender tab ID" );
+			return;
+		case "getClientsDev":
+			console.log("background.ts: getClientsDev");
+			const clnts = await DB.getClients();
+			console.log("background.ts: getClientsDev:", clnts);
+			return clientsSummary(clnts);
+		case "resetDatabase":
+			console.log("RESET DATABASE");
+			await DB.resetDatabase();
+			const tabs = await browser.tabs.query({});
+			tabs.forEach(tab => {
+				if (tab.id === undefined) return;
+				browser.tabs.reload(tab.id).catch(error => {
+					console.warn("Failed to reload tab:", tab.id, error);
+				});
+			});
+			return;
+	}
+}
+
+async function
+accountInfo(url: string)
+{
+			console.log("accountInfo: ", url);
+			const c = await getClient(url);
+			if (c === null || c.displayAccount === false) return null;
+			const pbk = c.publicKey;
+
+			const acc = await getAccount(pbk);
+			console.log("accountInf: acc = ", acc);
+			return {
+				name: acc.name,
+				publicKey: Bech32.encode("npub", acc.publicKey),
+				positionX: c.positionX ?? 100,
+				positionY: c.positionY ?? 0,
+				backgroundColor: hexToRgb(c.backgroundColor ?? "#008000"),
+				backgroundOpacity: c.backgroundOpacity ?? 0.5,
+				openSettingsByClick: c.openSettingsByClick
+			};
+}
+
+async function
+getPublicKey(url: string, knd: "get" | "sign"): Promise<Uint8Array | Err>
+{
+	console.log("background.ts: GET PUBLIC KEY");
+	const pbk = await getAccountPublicKey();
+	if (pbk !== null) return pbk;
+	return err("never occur");
+
+	async function
+	getAccountPublicKey(): Promise<Uint8Array | Err | null>
+	{
+		const c = await getClient(url);
+		if (c === null) return null;
+		else {
+			console.log("background.ts: GET ACCOUNT PUBLIC KEY:", c);
+			const p = await DB.getPermission(c.uuid, c.publicKey);
+			console.log("background.ts: GET ACCOUNT PUBLIC KEY:", p);
+			let b: boolean;
+			let em: string = "";
+			if (!p) b = false;
+			else switch (knd) {
+				case "get":
+					b = p.getPublicKey;
+					em = "This client is not permitted " +
+						"to access this account's public key." +
+						"Please update the permissions and reload the page."
+					break;
+				case "sign":
+					b = p.sign;
+					em = "This client is not permitted " +
+						"to sign events for this account." +
+						"Please update the permissions and reload the page."
+					break; }
+			if (b) return c.publicKey;
+			else return err(em);
+		}
+
+	}
+}
 
 type OptionsMethod =
 	| { class: "Options"; method: "documentInput"; }
@@ -1009,160 +1210,6 @@ optionsStateFromSender(s: browser.runtime.MessageSender): Promise<OptionsState>
 	return os;
 }
 
-type GlobalMethod =
-	| { method: "accountDisplayInfo"; }
-	| { method: "publicKey"; kind: "get" | "sign" }
-	| { method: "prepareSymmetricKey", pubKey: string; }
-	| { method: "registerSymmetricKey", pubKey: string, pswd: Uint8Array; }
-	| { method: "signEvent", pubKey: string, event: Event; }
-	| { method: "contentStarted" }
-	| { method: "clientChanged" }
-	| { method: "openSettings" }
-	| { method: "testOptionsSender" }
-	| { method: "openOptionsInTab" }
-	| { method: "prepareClient", clientUrl: string }
-	| { method: "addLogTab" }
-	| { method: "getClientsDev" }
-	| { method: "resetDatabase" }
-
-	/*
-type Client = {
-	uuid: string,
-	displayAccount: boolean,
-	publicKey: Uint8Array,
-	positionX: number, positionY: number,
-	backgroundColor: string, backgroundOpacity: number,
-	priority: number,
-	urlPattern: string
-}
-*/
-
-async function
-globalMethod(m: GlobalMethod, s: browser.runtime.MessageSender)
-{
-	console.log("message received", m);
-	switch (m.method) {
-		case "accountDisplayInfo":
-			if (!s.url) throw new Error("bad6");
-			return getAccountMethod(s.url);
-		case "publicKey":
-			if (!s.tab) throw new Error("bad7");
-			if (s.tab.id === undefined) throw new Error("bad8");
-			if (!s.url) throw new Error("bad9");
-			return orErr(hex, await getPublicKey(s.url, m.kind));
-		case "prepareSymmetricKey":
-			if (!s.tab) throw new Error("bad10");
-			if (s.tab.id === undefined) throw new Error("bad11");
-			return qPswd(m.pubKey, s.tab.id);
-		case "registerSymmetricKey":
-			if (!s.tab) throw new Error("bad12");
-			if (s.tab.id === undefined) throw new Error("bad13");
-			return await rgSymkey(s.tab.id, m.pubKey);
-		case "signEvent": return signEvent(m.pubKey, m.event);
-		case "contentStarted":
-			if (!s.tab) throw new Error("background.ts: contentStarted: bad1");
-			if (s.tab.id === undefined) throw new Error(
-				"background.ts: contentStarted: bad2");
-			contentTabs.add(s.tab.id);
-
-			await contentTabsMutex.acquire();
-			try {
-				const { contentTabs: cts = new Set<number>() } = await browser.storage.session.get("contentTabs");
-				cts.add(s.tab.id);
-				await browser.storage.session.set({ contentTabs: cts });
-				console.log("background.ts: CONTENT STARTED:", cts, contentTabs) }
-			finally { contentTabsMutex.release(); }
-
-
-			return pgVanished(s.tab.id);
-		case "clientChanged": return broadcast({ method: "clientChanged" });
-		case "openSettings": {
-			await initializeReady;
-
-			console.log("background: openSettings");
-			console.log("background.ts: !!! OPEN SETTINGS !!!");
-			console.log(s.url);
-
-			const ups = await DB.getUseClientSet();
-			console.log("background.ts: OPEN SETTINGS: USE CLIENT SET:", ups);
-			if (!s.url) throw new Error("bad14");
-			const cl = await getClient(s.url);
-			console.log("background.ts: OPEN SETTINGS: URL and CLIENT:", s.url, cl);
-
-			if (!ups && cl && s.tab?.id !== undefined) {
-
-				const urls = clientUrls.get(cl.uuid);
-				if (urls) urls.add({ url: s.url, tabId: s.tab.id});
-				else clientUrls.set(cl.uuid, new Set([{ url: s.url, tabId: s.tab.id}]));
-
-				console.log("background.ts: OPEN TYPE: clientUrls:", clientUrls);
-
-				console.log("background.ts: OPEN TYPE UUID:", cl.uuid);
-
-				const ex = await findKey(optionsStates, st => st.doesClientDetailOpen(uuid(cl.uuid)));
-				console.log(ex);
-
-				if (ex) {
-					console.log(ex);
-					if (ex === undefined) throw new Error("badC");
-					const tb = await otbs.tab(ex);
-					if (tb) {
-						console.log(tb);
-						console.log(otbs);
-						console.log(await otbs.keyInputTabs());
-						if (tb === null) throw new Error("badD");
-						browser.tabs.update(tb, { active: true });
-						return; }
-				}
-
-			}
-
-			if (await DB.getUseClientSet()) {
-				if (!s.tab?.id) throw new Error("badbad");
-				openOptionsSet(s.tab.id);
-			}
-			else if (cl) {
-				if (!s.tab?.id) throw new Error("bad19");
-				openOptionsByUuid(cl.uuid, s.tab.id); }
-			return;
-		}
-		case "openOptionsInTab":
-			await openOptionsInTab()
-			return;
-
-		case "prepareClient":
-			console.log("background: prepareClient");
-			const c = await getClient(m.clientUrl);
-			const c2 = await getClientNoProfile(m.clientUrl);
-			console.log("background: getClient return: ", c);
-			if (s.tab?.id === undefined) throw new Error("bad27");
-			if (c !== null) await browser.tabs.sendMessage(s.tab.id, { method: "clientReady", clientUrl: m.clientUrl });
-			else openOptionsByUrl(m.clientUrl, s.tab.id);
-			return;
-		case "addLogTab":
-			console.log("addLogTab");
-			if (s.tab?.id === undefined) throw backgroundError(
-				"addLogTab: no sender tab ID" );
-			return;
-		case "getClientsDev":
-			console.log("background.ts: getClientsDev");
-			const clnts = await DB.getClients();
-			console.log("background.ts: getClientsDev:", clnts);
-			return clientsSummary(clnts);
-		case "resetDatabase":
-			console.log("RESET DATABASE");
-			await DB.resetDatabase();
-			const tabs = await browser.tabs.query({});
-			tabs.forEach(tab => {
-				if (tab.id === undefined) return;
-				browser.tabs.reload(tab.id).catch(error => {
-					console.warn("Failed to reload tab:", tab.id, error);
-				});
-			});
-			return;
-	}
-}
-
 function
 clientsSummary(cls: Client[]): ClientSummary[]
 {
@@ -1171,27 +1218,6 @@ clientsSummary(cls: Client[]): ClientSummary[]
 		uuid: { type: "UUID", value: cl.uuid },
 		name: cl.name,
 		urlPattern: cl.urlPattern }; });
-}
-
-async function
-getAccountMethod(url: string)
-{
-			console.log("getAccountMethod: ", url);
-			const c = await getClient(url);
-			if (c === null || c.displayAccount === false) return null;
-			const pbk = c.publicKey;
-
-			const acc = await getAccount(pbk);
-			console.log("getAccountMethod: acc = ", acc);
-			return {
-				name: acc.name,
-				publicKey: Bech32.encode("npub", acc.publicKey),
-				positionX: c.positionX ?? 100,
-				positionY: c.positionY ?? 0,
-				backgroundColor: hexToRgb(c.backgroundColor ?? "#008000"),
-				backgroundOpacity: c.backgroundOpacity ?? 0.5,
-				openSettingsByClick: c.openSettingsByClick
-			};
 }
 
 async function
@@ -1242,46 +1268,6 @@ signEvent(pbk: string, evt: Event)
 	if (smk === undefined) throw new
 		Error("The expected cached symmetric key does not found.");
 	return acc.signEvent(evt, smk);
-}
-
-async function
-getPublicKey(url: string, knd: "get" | "sign"): Promise<Uint8Array | Err>
-{
-	console.log("background.ts: GET PUBLIC KEY");
-	const pbk = await getAccountPublicKey();
-	if (pbk !== null) return pbk;
-	return err("never occur");
-
-	async function
-	getAccountPublicKey(): Promise<Uint8Array | Err | null>
-	{
-		const c = await getClient(url);
-		if (c === null) return null;
-		else {
-			console.log("background.ts: GET ACCOUNT PUBLIC KEY:", c);
-			const p = await DB.getPermission(c.uuid, c.publicKey);
-			console.log("background.ts: GET ACCOUNT PUBLIC KEY:", p);
-			let b: boolean;
-			let em: string = "";
-			if (!p) b = false;
-			else switch (knd) {
-				case "get":
-					b = p.getPublicKey;
-					em = "This client is not permitted " +
-						"to access this account's public key." +
-						"Please update the permissions and reload the page."
-					break;
-				case "sign":
-					b = p.sign;
-					em = "This client is not permitted " +
-						"to sign events for this account." +
-						"Please update the permissions and reload the page."
-					break; }
-			if (b) return c.publicKey;
-			else return err(em);
-		}
-
-	}
 }
 
 async function

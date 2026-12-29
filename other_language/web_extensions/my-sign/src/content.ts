@@ -57,7 +57,7 @@ const ready = (async () => {
 	document.body.append(div);
 	div.popover = "manual";
 	div.showPopover();
-	account = await browser.runtime.sendMessage({ method: "accountDisplayInfo" });
+	account = await browser.runtime.sendMessage({ method: "accountInfo" });
 	console.log("*** content.ts: account =", account);
 
 	if (account !== null) {
@@ -224,7 +224,7 @@ browser.runtime.onMessage.addListener(async (m: Message) => { switch (m.method) 
 			m.pubKey, (wtr: RequestWaitingForPassword) => wtr.resolve()); break;
 	case "clientChanged":
 		console.log("content: clientChanged");
-		account = await browser.runtime.sendMessage({ method: "accountDisplayInfo" });
+		account = await browser.runtime.sendMessage({ method: "accountInfo" });
 		if (account === null) {
 			div.hidePopover();
 			div.hidden = true;
