@@ -1,6 +1,14 @@
 REFACTORING
 ===========
 
+* [ ] BECH 32
+	+ [x] codec/bech32.ts
+	+ [ ] codec/bech32/polymod.ts
+	+ [ ] codec/bech32/word.ts
+
+olds
+----
+
 * [ ] log用にタブを登録する処理を削除する
 * [ ] loadCommonStateのdb側とostt側とを、それぞれまとめるか考える
 	+ [ ] DB.getCommonState

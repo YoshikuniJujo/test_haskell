@@ -1,42 +1,33 @@
-import { generate, verify } from './bech32/polymod.js';
+import { gen, vrf } from './bech32/polymod.js';
 import * as W from './bech32/word.js';
 
-const charset = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+export type Bech32 = { hrp: string, dp: Uint8Array };
 
 export function
 encode(hrp: string, dp: Iterable<number>): string
 {
-	const { init: ci, last: cl, lastN: cn } = chunks(5, Array.from(dp));
-	const w5i = ci.map(W.pack8sTo40).map(W.unpack40To5s);
-	const w5l = W.unpack40To5s(W.pack8sTo40(cl)).slice(0, ceil(cn * 8 / 5));
+	const { ini: ci, lst: cl, lstN: cn } = chunks(5, Array.from(dp));
+	const w5i = ci.map(W.p8sTo40).map(W.unp40To5s);
+	const w5l = W.unp40To5s(W.p8sTo40(cl)).slice(0, Math.ceil(cn * 8 / 5));
 	const w5s = w5i.flat().concat(w5l);
-	const chksm = W.unpack30To5s(generate([...hrpEx([...hrp]), ...w5s]));
+	const chksm = W.unp30To5s(gen([...hrpEx([...hrp]), ...w5s]));
 	return hrp + '1' + [...w5s, ...chksm].map(w => charset[w]).join('');
 }
 
-export type Bech32 = { hrp: string, dp: Uint8Array }
-
 export function
-decode(txt: string): Bech32
+decode(enc: string): Bech32
 {
-	const cs = [...txt];
+	const cs = [...enc];
 	const i = cs.lastIndexOf('1'); const hrp = cs.slice(0, i);
 	const dp = cs.slice(i + 1).map(c => charset.indexOf(c));
-	if (!verify([...hrpEx(hrp), ...dp])) throw new Error(chksmErr);
-	const { init: ci, last: cl, lastN: cn } = chunks(8, dp.slice(0, -6));
-	const w8i = ci.map(W.pack5sTo40).map(W.unpack40To8s);
-	const w8l = unpad(W.unpack40To8s(W.pack5sTo40(cl)), cn * 5 / 8);
+	if (!vrf([...hrpEx(hrp), ...dp])) throw new Error("invalid checksum");
+	const { ini: ci, lst: cl, lstN: cn } = chunks(8, dp.slice(0, -6));
+	const w8i = ci.map(W.p5sTo40).map(W.unp40To8s);
+	const w8l = unpad(W.unp40To8s(W.p5sTo40(cl)), cn * 5 / 8);
 	return { hrp: hrp.join(''), dp: new Uint8Array(w8i.flat().concat(w8l)) }
 }
 
-function
-unpad(xs: number[], n: number)
-{
-	if (xs.slice(n).some(x => x !== 0)) throw new Error("invalid padding");
-	return xs.slice(0, n);
-}
-
-const chksmErr = "invalid checksum";
+const charset = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
 
 function
 hrpEx(hrp: string[])
@@ -46,12 +37,17 @@ hrpEx(hrp: string[])
 }
 
 function
-chunks(sz: number, xs: number[]): { init: number[][], last: number[], lastN: number }
+unpad(xs: number[], n: number)
 {
-	const ln = xs.length;
-	if (ln < sz) return { init: [], last: xs, lastN: ln };
-	const { init: i, last: l, lastN: n } = chunks(sz, xs.slice(sz));
-	return { init: [xs.slice(0, sz), ...i], last: l, lastN: n };
+	if (xs.slice(n).some(x => x !== 0)) throw new Error("invalid padding");
+	return xs.slice(0, n);
 }
 
-const ceil = Math.ceil;
+function
+chunks(z: number, a: number[]): { ini: number[][], lst: number[], lstN: number }
+{
+	const ln = a.length;
+	if (ln < z) return { ini: [], lst: a, lstN: ln };
+	const { ini: i, lst: l, lstN: n } = chunks(z, a.slice(z));
+	return { ini: [a.slice(0, z), ...i], lst: l, lstN: n };
+}

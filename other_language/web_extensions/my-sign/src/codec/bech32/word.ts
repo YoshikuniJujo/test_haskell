@@ -1,19 +1,19 @@
 export function
-pack5sTo40(ws: number[])
+p5sTo40(ws: number[])
 {
 	return ws.reduce(
 		(w, x, i) => w | BigInt(x) << (35n - 5n * BigInt(i)), 0n);
 }
 
 export function
-pack8sTo40(ws: number[])
+p8sTo40(ws: number[])
 {
 	return ws.reduce(
 		(w, x, i) => w | BigInt(x) << (32n - 8n * BigInt(i)), 0n);
 }
 
 export function
-unpack30To5s(w: number)
+unp30To5s(w: number)
 {
 	return [
 		extract(w, 25, 0x1f), extract(w, 20, 0x1f),
@@ -28,7 +28,7 @@ extract(w: number, s: number, m: number)
 }
 
 export function
-unpack40To5s(w: bigint)
+unp40To5s(w: bigint)
 {
 	return [
 		extractn(w, 35n, 0x1fn), extractn(w, 30n, 0x1fn),
@@ -38,7 +38,7 @@ unpack40To5s(w: bigint)
 }
 
 export function
-unpack40To8s(w: bigint)
+unp40To8s(w: bigint)
 {
 	return [
 		extractn(w, 32n, 0xffn), extractn(w, 24n, 0xffn),

@@ -3,8 +3,9 @@ src
 ├── background.ts	My Signの中心となるコード
 ├── codec		
 │   ├── bech32.ts
-│   ├── polymod.ts
-│   └── word.ts
+│   └── bech32
+│       ├── polymod.ts
+│       └── word.ts
 ├── content.ts
 ├── crypto
 │   └── ncryptsec.ts

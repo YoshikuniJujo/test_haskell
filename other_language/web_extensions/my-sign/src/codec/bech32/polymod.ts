@@ -1,16 +1,16 @@
 export function
-generate(ws: number[])
+gen(ws: number[])
 {
 	return (1 ^ polymod([...ws, 0, 0, 0, 0, 0, 0])) >>> 0;
 }
 
 export function
-verify(ws: number[])
+vrf(ws: number[])
 {
 	return polymod(ws) == 1;
 }
 
-const gen = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+const gen5 = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
 const mask = 0x3fffffff;
 
 function
@@ -26,6 +26,6 @@ polymod(ws: number[])
 function
 applyGen(w5: number, cs: number)
 {
-	for (let i = 0; i < 5; i++) if ((w5 & (1 << i)) !== 0) cs ^= gen[i]!;
+	for (let i = 0; i < 5; i++) if ((w5 & (1 << i)) !== 0) cs ^= gen5[i]!;
 	return (cs & mask);
 }
