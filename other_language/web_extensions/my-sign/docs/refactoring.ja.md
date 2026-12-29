@@ -1,9 +1,9 @@
 REFACTORING
 ===========
 
-* [ ] BECH 32
+* [x] BECH 32
 	+ [x] codec/bech32.ts
-	+ [ ] codec/bech32/polymod.ts
+	+ [x] codec/bech32/polymod.ts
 	+ [x] codec/bech32/word.ts
 
 olds
