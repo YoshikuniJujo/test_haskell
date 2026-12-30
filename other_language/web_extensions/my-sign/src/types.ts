@@ -173,9 +173,9 @@ isError<R>(r: Result<R>): r is Error
 }
 
 export function
-success(): Result<void>
+success<R>(v: R): Result<R>
 {
-	return { success: true, value: undefined };
+	return { success: true, value: v };
 }
 
 export function
