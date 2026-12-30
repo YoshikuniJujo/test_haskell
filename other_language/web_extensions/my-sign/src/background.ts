@@ -6,11 +6,12 @@ import {
 	type Client, type ClientSummary, type ClientSummaryRaw,
 	type ClientResult, ClientSuccess, isClientError,
 	type OptionsTabTag, optionsTabTag,
-	type UUID, uuid, fromUuid, type Err, isError, orErr, err,
+	type UUID, uuid, fromUuid, type Err, orErr, err,
 	type AccountSettingsRadio, type KeyWithName,
 	EditClientMode, EditPermissionMode, EditProfileMode,
 	InvalidUrlPattern, UrlPatternMismatch } from "./types.js";
 import * as T from "./types.js";
+import { isError } from "./cmd.js";
 import { Mutex } from "./mutex.js";
 import { requireUrl, requireTabId } from "./messageSender.js";
 import { isUrl, findKey } from "./tools.js";

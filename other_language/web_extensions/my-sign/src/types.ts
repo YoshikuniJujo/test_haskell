@@ -161,29 +161,6 @@ accountToPublicKeyOption(acc: Account): PublicKeyOption
 export type PublicKeyOption =
 	{ type: "PublicKeyOption", publicKey: string, name: string }
 
-export type Result<R> =
-	| { success: false; message: string; } | { success: true; value: R; }
-
-export type Error = { success: false; message: string }
-
-export function
-isError<R>(r: Result<R>): r is Error
-{
-	return r.success === false
-}
-
-export function
-success<R>(v: R): Result<R>
-{
-	return { success: true, value: v };
-}
-
-export function
-error<R>(msg: string): Result<R>
-{
-	return { success: false, message: msg };
-}
-
 export type ClientResult =
 	| { type: "ClientResult"; tag: "ClientSuccess"; }
 	| { type: "ClientResult"; tag: "InvalidUrlPattern"; }

@@ -8,7 +8,7 @@
 import type { OptionsObject } from "./optionsObject.js";
 import type {
 	Client, ClientSummary, EditingClient,
-	UUID, OptionsInputMessages, PublicKeyOption, Result,
+	UUID, OptionsInputMessages, PublicKeyOption,
 	} from "./types.js";
 import {
 	defaultOptionsObject, newClientMode, selectOrToString
@@ -16,9 +16,9 @@ import {
 import {
 	defaultEditingClient, uuid, fromUuid, uuidNull,
 	isClientError, isInvalidUrlPattern, isUrlPatternMismatch,
-	isError,
 	accountToPublicKeyOption, permissionObjectToRadio,
 	permissionValueToRadio } from "./types.js";
+import { type Result, isError } from "./cmd.js";
 import * as Log from "./log.js"
 import { getElement, scrollToBottom } from "./domTools.js";
 import { toHex, fromHex } from "./tools.js";
