@@ -11,7 +11,6 @@ import {
 	EditClientMode, EditPermissionMode, EditProfileMode,
 	InvalidUrlPattern, UrlPatternMismatch } from "./types.js";
 import * as T from "./types.js";
-import { isError } from "./cmd.js";
 import { Mutex } from "./mutex.js";
 import { requireUrl, requireTabId } from "./messageSender.js";
 import { isUrl, findKey } from "./tools.js";
@@ -21,8 +20,10 @@ import * as SymmetricKeyCache from "./symmetricKeyCache.js";
 import * as DB from "./db.js";
 import * as Log from "./log.js";
 
-import { type Proc, pure, bind } from "./process.js";
-import { type Cmd, getAllClientsByPriority, getAccount } from "./cmd.js";
+import { type Proc, map, pure, bind } from "./process.js";
+import {
+	type Cmd, getAllClientsByPriority, getAccount, isError, success
+	} from "./cmd.js";
 import { run } from "./runCmd.js";
 
 Log.write("BACKGROUND BEGIN");
@@ -71,7 +72,7 @@ accountMethod(m: AccountMethod, s: browser.runtime.MessageSender)
 async function
 accountInfo(url: string): Promise<AccountDisplay | null>
 {
-	return run(accountInfoProc(url));
+	return run(map(success, accountInfoProc(url)));
 }
 
 function

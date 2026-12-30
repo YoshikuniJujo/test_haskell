@@ -3,10 +3,10 @@ import { type Client } from "./types.js"
 import * as T from "./types.js"
 import * as DB from "./db.js"
 
-import { type Cmd } from "./cmd.js"
+import { type Cmd, type Result, isError } from "./cmd.js"
 
 export async function
-run<R>(p: Proc<Cmd, R>): Promise<R>
+run<R>(p: Proc<Cmd, Result<R>>): Promise<R>
 {
 	switch (p.tag) {
 		case "Req":
@@ -34,7 +34,8 @@ run<R>(p: Proc<Cmd, R>): Promise<R>
 					return run(p.next(undefined));
 			}
 		case "Done":
-			return p.result;
+			if (isError(p.result))	throw new Error(p.result.message);
+			else 			return (p.result.value);
 	}
 }
 
