@@ -21,7 +21,8 @@ import * as DB from "./db.js";
 import * as Log from "./log.js";
 
 import { type Proc, pure, bind } from "./process.js";
-import { type Cmd, runCmd, getAllClientsByPriority, getAccount } from "./cmd.js";
+import { type Cmd, getAllClientsByPriority, getAccount } from "./cmd.js";
+import { run } from "./runCmd.js";
 
 Log.write("BACKGROUND BEGIN");
 
@@ -69,7 +70,7 @@ accountMethod(m: AccountMethod, s: browser.runtime.MessageSender)
 async function
 accountInfo(url: string): Promise<AccountDisplay | null>
 {
-	return runCmd(accountInfoProc(url));
+	return run(accountInfoProc(url));
 }
 
 function

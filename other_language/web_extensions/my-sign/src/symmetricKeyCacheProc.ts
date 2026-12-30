@@ -1,5 +1,5 @@
 import { type Proc, pure, bind } from "./process.js"
-import { type Cmd, runCmd, getAllSymmetricKeys } from "./cmd.js"
+import { type Cmd, getAllSymmetricKeys } from "./cmd.js"
 
 export function
 get(pk: string): Proc<Cmd, Uint8Array | undefined>

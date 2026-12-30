@@ -1,0 +1,53 @@
+import { type Proc, bind } from "./process.js"
+import { type Client } from "./types.js"
+import * as T from "./types.js"
+import * as DB from "./db.js"
+
+import { type Cmd } from "./cmd.js"
+
+export async function
+run<R>(p: Proc<Cmd, R>): Promise<R>
+{
+	switch (p.tag) {
+		case "Req":
+			switch (p.cmd.tag) {
+				case "GetAllClientsByPriority": {
+					const cs: Client[] = await getAllClientsByPriority0();
+					return run(p.next(cs));
+				}
+				case "GetAccount": {
+					const acc2: T.Account = await DB.getAccount(p.cmd.pubKey);
+					return run(p.next(acc2));
+				}
+				case "GetAllSymmetricKeys": {
+					return run(p.next(undefined));
+				}
+				case "GetInt": {
+					const n = Number(await readLine());
+					return run(p.next(n));
+				}
+				case "PutInt":
+					console.log(p.cmd.value);
+					return run(p.next(undefined));
+				case "PutString":
+					console.log(p.cmd.value);
+					return run(p.next(undefined));
+			}
+		case "Done":
+			return p.result;
+	}
+}
+
+async function
+getAllClientsByPriority0(): Promise<Client[]>
+{
+	const cs: Client[] = await DB.getClients();
+	cs.sort((a, b) => (b.priority ?? 100) - (a.priority ?? 100));
+	return cs;
+}
+
+export async function
+readLine(): Promise<string>
+{
+	return "123";
+}
