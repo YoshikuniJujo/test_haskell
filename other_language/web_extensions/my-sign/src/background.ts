@@ -123,6 +123,91 @@ pubKey(url: string, knd: "get" | "sign"): Promise<Uint8Array | Err>
 	}
 }
 
+async function
+qPswd(pk: string, st: number)
+{
+	const smk = await SymmetricKeyCache.get(pk);
+	if (smk !== undefined) {
+		await browser.tabs.sendMessage(
+			st, { method: "pswdReady", pubKey: pk }); return; }
+	const it = await browser.tabs.create({
+		active: false,
+		url: browser.runtime.getURL(
+			"input.html?" +
+			"accountName=" + encodeURIComponent((await getAccount(unhex(pk))).name) +
+			"&publicKey=" + encodeURIComponent(pk) ) });
+	if (it.id === undefined) throw new Error("bad36");
+	const use = await itbs.assign(pk, st, it.id);
+	if (use != it.id) {
+		if (!it.id) throw new Error("bad37");
+		await browser.tabs.remove(it.id);
+	}
+	await browser.tabs.update(use, { active: true });
+}
+
+async function
+rgSymkey(tid: number, pbk: string)
+{
+	const acc2 = await getAccount(unhex(pbk));
+	const tid2 = (await itbs.keyInputTabs()).get(pbk);
+	if (tid !== tid2) throw new Error("bad33");
+	const port = browser.tabs.connect(tid, { name: "readPassword_ecd3f236f8" });
+	const { promise: pr, resolve: rs } = Promise.withResolvers<Uint8Array>();
+	port.onMessage.addListener(m => {
+		if (!("result" in m) || !(m.result instanceof Uint8Array))
+			throw new Error("bad34");
+		rs(m.result); });
+	const pswd3: Uint8Array = await pr;
+	try {
+		if (await acc2.checkPassword(pswd3)) {
+			await SymmetricKeyCache.set(
+				pbk, await acc2.getSymmetricKey(pswd3) );
+
+			await setAccountListToAll();
+			browser.runtime.sendMessage({
+				class: "Options",
+				direction: "signal",
+				method: "update" });
+
+			console.log("*** rgSymkey ***");
+			const sts = await itbs.complete(pbk, tid);
+			for (const st of sts)
+				await browser.tabs.sendMessage(st,
+					{ method: "pswdReady", pubKey: pbk });
+			const st = sts[0];
+			if (st !== undefined)
+				await browser.tabs.update(st, { active: true });
+			await browser.tabs.remove(tid);
+			console.log("*** rgSymkey: return true ***");
+			return true; }
+		else {	return false; } }
+	finally { pswd3.fill(0); }
+}
+
+async function
+signEvent(pbk: string, evt: Event)
+{
+	const acc = await getAccount(unhex(pbk));
+	const smk = await SymmetricKeyCache.get(pbk);
+
+	if (smk === undefined) throw new
+		Error("The expected cached symmetric key does not found.");
+	return acc.signEvent(evt, smk);
+}
+
+async function
+contentStarted(stid: number)
+{
+	await contentTabsMutex.acquire();
+	try {	contentTabs.add(stid);
+		const { contentTabs: cts = new Set<number>() } =
+			await browser.storage.session.get("contentTabs" );
+		cts.add(stid);
+		await browser.storage.session.set({ contentTabs: cts }); }
+	finally { contentTabsMutex.release(); }
+	return pgVanished(stid);
+}
+
 type OptionsMethod =
 	| { class: "Options"; method: "openOptionsInTab"; }
 	| { class: "Options"; method: "openSettings"; }
@@ -1127,69 +1212,6 @@ clientsSummary(cls: Client[]): ClientSummary[]
 }
 
 async function
-rgSymkey(tid: number, pbk: string)
-{
-	const acc2 = await getAccount(unhex(pbk));
-	const tid2 = (await itbs.keyInputTabs()).get(pbk);
-	if (tid !== tid2) throw new Error("bad33");
-	const port = browser.tabs.connect(tid, { name: "readPassword_ecd3f236f8" });
-	const { promise: pr, resolve: rs } = Promise.withResolvers<Uint8Array>();
-	port.onMessage.addListener(m => {
-		if (!("result" in m) || !(m.result instanceof Uint8Array))
-			throw new Error("bad34");
-		rs(m.result); });
-	const pswd3: Uint8Array = await pr;
-	try {
-		if (await acc2.checkPassword(pswd3)) {
-			await SymmetricKeyCache.set(
-				pbk, await acc2.getSymmetricKey(pswd3) );
-
-			await setAccountListToAll();
-			browser.runtime.sendMessage({
-				class: "Options",
-				direction: "signal",
-				method: "update" });
-
-			console.log("*** rgSymkey ***");
-			const sts = await itbs.complete(pbk, tid);
-			for (const st of sts)
-				await browser.tabs.sendMessage(st,
-					{ method: "pswdReady", pubKey: pbk });
-			const st = sts[0];
-			if (st !== undefined)
-				await browser.tabs.update(st, { active: true });
-			await browser.tabs.remove(tid);
-			console.log("*** rgSymkey: return true ***");
-			return true; }
-		else {	return false; } }
-	finally { pswd3.fill(0); }
-}
-
-async function
-signEvent(pbk: string, evt: Event)
-{
-	const acc = await getAccount(unhex(pbk));
-	const smk = await SymmetricKeyCache.get(pbk);
-
-	if (smk === undefined) throw new
-		Error("The expected cached symmetric key does not found.");
-	return acc.signEvent(evt, smk);
-}
-
-async function
-contentStarted(stid: number)
-{
-	await contentTabsMutex.acquire();
-	try {	contentTabs.add(stid);
-		const { contentTabs: cts = new Set<number>() } =
-			await browser.storage.session.get("contentTabs" );
-		cts.add(stid);
-		await browser.storage.session.set({ contentTabs: cts }); }
-	finally { contentTabsMutex.release(); }
-	return pgVanished(stid);
-}
-
-async function
 getClientNoProfile(url: string): Promise<ClientSummaryRaw|null>
 {
 	console.log("background.ts: GET CLIENT: BEGIN:", url);
@@ -1222,28 +1244,6 @@ checkClient(patstr: string, url: string): boolean
 {
 	const pat = new URLPattern(patstr);
 	return pat.test(url);
-}
-
-async function
-qPswd(pk: string, st: number)
-{
-	const smk = await SymmetricKeyCache.get(pk);
-	if (smk !== undefined) {
-		await browser.tabs.sendMessage(
-			st, { method: "pswdReady", pubKey: pk }); return; }
-	const it = await browser.tabs.create({
-		active: false,
-		url: browser.runtime.getURL(
-			"input.html?" +
-			"accountName=" + encodeURIComponent((await getAccount(unhex(pk))).name) +
-			"&publicKey=" + encodeURIComponent(pk) ) });
-	if (it.id === undefined) throw new Error("bad36");
-	const use = await itbs.assign(pk, st, it.id);
-	if (use != it.id) {
-		if (!it.id) throw new Error("bad37");
-		await browser.tabs.remove(it.id);
-	}
-	await browser.tabs.update(use, { active: true });
 }
 
 function
