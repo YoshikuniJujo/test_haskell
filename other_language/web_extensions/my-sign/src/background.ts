@@ -10,6 +10,7 @@ import {
 	type AccountSettingsRadio, type KeyWithName,
 	EditClientMode, EditPermissionMode, EditProfileMode,
 	InvalidUrlPattern, UrlPatternMismatch } from "./types.js";
+import * as T from "./types.js";
 import { Mutex } from "./mutex.js";
 import { requireUrl, requireTabId } from "./messageSender.js";
 import { isUrl, findKey } from "./tools.js";
@@ -18,6 +19,9 @@ import * as Bech32 from "./codec/bech32.js";
 import * as SymmetricKeyCache from "./symmetricKeyCache.js";
 import * as DB from "./db.js";
 import * as Log from "./log.js";
+
+import { type Proc, pure, bind } from "./process.js";
+import { type Cmd, runCmd, getAllClientsByPriority, getAccount } from "./cmd.js";
 
 Log.write("BACKGROUND BEGIN");
 
@@ -63,24 +67,90 @@ accountMethod(m: AccountMethod, s: browser.runtime.MessageSender)
 }
 
 async function
-accountInfo(url: string)
+accountInfo(url: string): Promise<AccountDisplay | null>
 {
-			console.log("accountInfo: ", url);
-			const c = await getClient(url);
-			if (c === null || c.displayAccount === false) return null;
-			const pbk = c.publicKey;
+	return runCmd(accountInfoProc(url));
+}
 
-			const acc = await getAccount(pbk);
-			console.log("accountInf: acc = ", acc);
-			return {
-				name: acc.name,
-				publicKey: Bech32.encode("npub", acc.publicKey),
-				positionX: c.positionX ?? 100,
-				positionY: c.positionY ?? 0,
-				backgroundColor: hexToRgb(c.backgroundColor ?? "#008000"),
-				backgroundOpacity: c.backgroundOpacity ?? 0.5,
-				openSettingsByClick: c.openSettingsByClick
-			};
+function
+accountInfoProc(url: string): Proc<Cmd, AccountDisplay | null>
+{
+	return bind(
+		getAllClientsByPriority, cs => {
+		const c = accountInfo2(url, cs);
+		if (c == null) return pure(null); return bind(
+		getAccount(c.publicKey), acc =>
+		pure(accountInfo3(c, acc))
+		)})
+}
+
+function
+accountInfo2(url: string, cs: Client[]): Client | null
+{
+	for (const c of cs) {
+		const pattern = new URLPattern(c.urlPattern);
+		if (pattern.test(url)) {
+			if (c.displayAccount === false) return null;
+			return c; } }
+	return null;
+}
+
+function
+accountInfo3(c: Client, acc2: T.Account): AccountDisplay
+{
+	const acc = new Account(
+		acc2.publicKey, acc2.name,
+		acc2.logN, acc2.salt, acc2.nonce,
+		acc2.keySecurityByte, acc2.ciphertext,
+		acc2.saltForCheckPassword,
+		acc2.hashForCheckPassword )
+	return {
+		name: acc.name,
+		publicKey: Bech32.encode("npub", acc.publicKey),
+		positionX: c.positionX ?? 100,
+		positionY: c.positionY ?? 0,
+		backgroundColor: hexToRgb(c.backgroundColor ?? "#008000"),
+		backgroundOpacity: c.backgroundOpacity ?? 0.5,
+		openSettingsByClick: c.openSettingsByClick
+	};
+}
+
+type AccountDisplay = {
+	name: string,
+	publicKey: string,
+	positionX: number, positionY: number,
+	backgroundColor: { red: number, green: number, blue: number },
+	backgroundOpacity: number,
+	openSettingsByClick: boolean };
+
+async function
+getClient(url: string): Promise<Client|null>
+{
+	const cs: Client[] = await getAllClientsByPriority0()
+	for (const c of cs) {
+		const pattern = new URLPattern(c.urlPattern);
+		if (pattern.test(url)) return c; }
+	return null;
+}
+
+async function
+getAllClientsByPriority0(): Promise<Client[]>
+{
+	const cs: Client[] = await DB.getClients();
+	cs.sort((a, b) => (b.priority ?? 100) - (a.priority ?? 100));
+	return cs;
+}
+
+async function
+getAccount0(pbk: Uint8Array): Promise<Account>
+{
+	const acc = await DB.getAccount(pbk);
+	return new Account(
+		acc.publicKey, acc.name,
+		acc.logN, acc.salt, acc.nonce,
+		acc.keySecurityByte, acc.ciphertext,
+		acc.saltForCheckPassword,
+		acc.hashForCheckPassword )
 }
 
 async function
@@ -134,7 +204,7 @@ qPswd(pk: string, st: number)
 		active: false,
 		url: browser.runtime.getURL(
 			"input.html?" +
-			"accountName=" + encodeURIComponent((await getAccount(unhex(pk))).name) +
+			"accountName=" + encodeURIComponent((await getAccount0(unhex(pk))).name) +
 			"&publicKey=" + encodeURIComponent(pk) ) });
 	if (it.id === undefined) throw new Error("bad36");
 	const use = await itbs.assign(pk, st, it.id);
@@ -148,7 +218,7 @@ qPswd(pk: string, st: number)
 async function
 rgSymkey(tid: number, pbk: string)
 {
-	const acc2 = await getAccount(unhex(pbk));
+	const acc2 = await getAccount0(unhex(pbk));
 	const tid2 = (await itbs.keyInputTabs()).get(pbk);
 	if (tid !== tid2) throw new Error("bad33");
 	const port = browser.tabs.connect(tid, { name: "readPassword_ecd3f236f8" });
@@ -187,7 +257,7 @@ rgSymkey(tid: number, pbk: string)
 async function
 signEvent(pbk: string, evt: Event)
 {
-	const acc = await getAccount(unhex(pbk));
+	const acc = await getAccount0(unhex(pbk));
 	const smk = await SymmetricKeyCache.get(pbk);
 
 	if (smk === undefined) throw new
@@ -1010,7 +1080,7 @@ optionsMethod(m: OptionsMethod, s: browser.runtime.MessageSender)
 
 		case "accountExportOkClicked": {
 			const ostt = await optionsStateFromSender(s);
-			const acc = await getAccount(ostt.accountExportPublicKey());
+			const acc = await getAccount0(ostt.accountExportPublicKey());
 			console.log(
 				"background.ts: accountExportOkClicked",
 				encodeSecretKey(acc)
@@ -1225,20 +1295,6 @@ getClientNoProfile(url: string): Promise<ClientSummaryRaw|null>
 	return null;
 }
 
-async function
-getClient(url: string): Promise<Client|null>
-{
-	console.log("background.ts: GET CLIENT: BEGIN:", url);
-	console.log("background.ts: GET CLIENT: ALL CLIENTS:",
-		await DB.getAllClients());
-	const cs: Client[] = await DB.getClients();
-	cs.sort((a, b) => (b.priority ?? 100) - (a.priority ?? 100));
-	for (const c of cs) {
-		const pattern = new URLPattern(c.urlPattern);
-		if (pattern.test(url)) return c; }
-	return null;
-}
-
 function
 checkClient(patstr: string, url: string): boolean
 {
@@ -1259,18 +1315,6 @@ unhex(s: string)
 	for (let i = 0; i < bs.length; ++i)
 		bs[i] = parseInt(s.slice(i * 2, i * 2 + 2), 16);
 	return bs;
-}
-
-async function
-getAccount(pbk: Uint8Array): Promise<Account>
-{
-	const acc = await DB.getAccount(pbk);
-	return new Account(
-		acc.publicKey, acc.name,
-		acc.logN, acc.salt, acc.nonce,
-		acc.keySecurityByte, acc.ciphertext,
-		acc.saltForCheckPassword,
-		acc.hashForCheckPassword )
 }
 
 async function
