@@ -161,27 +161,27 @@ accountToPublicKeyOption(acc: Account): PublicKeyOption
 export type PublicKeyOption =
 	{ type: "PublicKeyOption", publicKey: string, name: string }
 
-export type Result =
-	| { result: "success" } | { result: "error"; message: string }
+export type Result<R> =
+	| { success: false; message: string; } | { success: true; value: R; }
 
-export type Error = { result: "error"; message: string }
+export type Error = { success: false; message: string }
 
 export function
-isError(r: Result): r is Error
+isError<R>(r: Result<R>): r is Error
 {
-	return r.result === "error"
+	return r.success === false
 }
 
 export function
-success(): Result
+success(): Result<void>
 {
-	return { result: "success" };
+	return { success: true, value: undefined };
 }
 
 export function
-error(msg: string): Result
+error<R>(msg: string): Result<R>
 {
-	return { result: "error", message: msg };
+	return { success: false, message: msg };
 }
 
 export type ClientResult =

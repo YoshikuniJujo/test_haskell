@@ -218,14 +218,14 @@ export class OptionsState
 		return this.#optionsObject;
 	}
 	
-	checkUrlPattern(): Result
+	checkUrlPattern(): Result<void>
 	{
 		try {
 			new URLPattern(this.#optionsObject.urlPattern);
-			return { result: "success" }; }
+			return { success: true, value: undefined }; }
 		catch (e) {
 			if (!(e instanceof Error)) throw e;
-			return { result: "error", message: e.message }; }
+			return { success: false, message: e.message }; }
 	}
 
 	makeClient(): Client
