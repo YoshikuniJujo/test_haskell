@@ -21,20 +21,21 @@ export type Event = {
 	content: string
 }
 
+export type AccountObj = {
+	publicKey: Uint8Array;
+	logN: number;
+	name: string;
+	salt: Uint8Array;
+	nonce: Uint8Array;
+	keySecurityByte: number;
+	ciphertext: Uint8Array;
+	saltForCheckPassword: Uint8Array;
+	hashForCheckPassword: Uint8Array; }
+
 export class
 Account
 {
-	#publicKey;
-
-	#logN;
-	#name;
-	#salt;
-	#nonce;
-	#keySecurityByte;
-	#ciphertext;
-
-	#saltForCheckPassword;
-	#hashForCheckPassword;
+	#accountObj: AccountObj;
 
 	constructor(
 		pk: Uint8Array, name: string,
@@ -46,15 +47,16 @@ Account
 		if (ln < 16 || 22 < ln) throw new Error(
 			`Unsupported scrypt log_n: expected 16..22, actual ${ln}` );
 
-		this.#publicKey = pk;
-		this.#name = name;
-		this.#logN = ln;
-		this.#salt = slt;
-		this.#nonce = nnc;
-		this.#keySecurityByte = ksb;
-		this.#ciphertext = ct;
-		this.#saltForCheckPassword = sfcp;
-		this.#hashForCheckPassword = hfcp;
+		this.#accountObj = {
+			publicKey: pk,
+			name: name,
+			logN: ln,
+			salt: slt,
+			nonce: nnc,
+			keySecurityByte: ksb,
+			ciphertext: ct,
+			saltForCheckPassword: sfcp,
+			hashForCheckPassword: hfcp }
 	}
 
 	static async generate(nm: string, pswd: Uint8Array)
@@ -109,11 +111,11 @@ Account
 	{
 		return {
 			version: 2,
-			logN: this.#logN,
-			salt: this.#salt,
-			nonce: this.#nonce,
-			keySecurityByte: this.#keySecurityByte,
-			ciphertext: this.#ciphertext };
+			logN: this.#accountObj.logN,
+			salt: this.#accountObj.salt,
+			nonce: this.#accountObj.nonce,
+			keySecurityByte: this.#accountObj.keySecurityByte,
+			ciphertext: this.#accountObj.ciphertext };
 	}
 
 	static async #fromEncrypted(
@@ -152,45 +154,45 @@ Account
 			pk, nm, lgn, slt, nnc, ksb, ct, sfcp, hfcp );
 	}
 
-	get publicKey() { return this.#publicKey; }
-	get name() { return this.#name; }
+	get publicKey() { return this.#accountObj.publicKey; }
+	get name() { return this.#accountObj.name; }
 
 	toObject_563e7e39d4()
 	{
 		return {
-			publicKey: this.#publicKey,
-			name: this.#name,
+			publicKey: this.#accountObj.publicKey,
+			name: this.#accountObj.name,
 			version: 2,
-			logN: this.#logN,
-			salt: this.#salt,
-			nonce: this.#nonce,
-			keySecurityByte: this.#keySecurityByte,
-			ciphertext: this.#ciphertext,
-			saltForCheckPassword: this.#saltForCheckPassword,
-			hashForCheckPassword: this.#hashForCheckPassword }
+			logN: this.#accountObj.logN,
+			salt: this.#accountObj.salt,
+			nonce: this.#accountObj.nonce,
+			keySecurityByte: this.#accountObj.keySecurityByte,
+			ciphertext: this.#accountObj.ciphertext,
+			saltForCheckPassword: this.#accountObj.saltForCheckPassword,
+			hashForCheckPassword: this.#accountObj.hashForCheckPassword }
 	}
 
 	async checkPassword(pswd: Uint8Array)
 	{
 		const hfcp = await scryptAsync(
-			pswd, this.#saltForCheckPassword,
-			{ N: 2 ** this.#logN, r: 8, p: 1, dkLen: 32 } );
-		return equalBytes(hfcp, this.#hashForCheckPassword);
+			pswd, this.#accountObj.saltForCheckPassword,
+			{ N: 2 ** this.#accountObj.logN, r: 8, p: 1, dkLen: 32 } );
+		return equalBytes(hfcp, this.#accountObj.hashForCheckPassword);
 	}
 
 	async getSymmetricKey(pswd: Uint8Array)
 	{
 		return scryptAsync(
-			pswd, this.#salt,
-			{ N: 2 ** this.#logN, r: 8, p: 1, dkLen: 32 } );
+			pswd, this.#accountObj.salt,
+			{ N: 2 ** this.#accountObj.logN, r: 8, p: 1, dkLen: 32 } );
 	}
 
 	async signEvent(ev: Event, smky: Uint8Array): Promise<Schnorr.SignedEvent>
 	{
-		const cc = xchacha20poly1305(smky, this.#nonce, new Uint8Array([this.#keySecurityByte]));
-		const sk = cc.decrypt(this.#ciphertext);
+		const cc = xchacha20poly1305(smky, this.#accountObj.nonce, new Uint8Array([this.#accountObj.keySecurityByte]));
+		const sk = cc.decrypt(this.#accountObj.ciphertext);
 		try {
-			return await Schnorr.signEvent(ev, sk, this.#publicKey);
+			return await Schnorr.signEvent(ev, sk, this.#accountObj.publicKey);
 		}
 		finally { sk.fill(0); }
 	}

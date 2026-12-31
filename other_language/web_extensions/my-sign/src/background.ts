@@ -104,15 +104,9 @@ accountInfo2(url: string, cs: Client[]): Client | null
 function
 accountInfo3(c: Client, acc2: T.Account): AccountDisplay
 {
-	const acc = new Account(
-		acc2.publicKey, acc2.name,
-		acc2.logN, acc2.salt, acc2.nonce,
-		acc2.keySecurityByte, acc2.ciphertext,
-		acc2.saltForCheckPassword,
-		acc2.hashForCheckPassword )
 	return {
-		name: acc.name,
-		publicKey: Bech32.encode("npub", acc.publicKey),
+		name: acc2.name,
+		publicKey: Bech32.encode("npub", acc2.publicKey),
 		positionX: c.positionX ?? 100,
 		positionY: c.positionY ?? 0,
 		backgroundColor: hexToRgb(c.backgroundColor ?? "#008000"),
