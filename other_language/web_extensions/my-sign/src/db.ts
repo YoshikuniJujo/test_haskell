@@ -10,7 +10,7 @@ import { PermissionNew } from "./permission.js";
 declare const __DEV__: boolean;
 
 const DB_NAME = "my-sign";
-const DB_VERSION = 20;
+const DB_VERSION = 21;
 
 const SECRET_KEYS = "secret-keys";
 const OLD_SET_CLIENTS = "setClients";
@@ -54,8 +54,35 @@ open()
 			else if (ev.oldVersion < 18) updatev17v18(db, tx);
 			else if (ev.oldVersion < 19) updatev18v19(db, tx);
 			else if (ev.oldVersion < 20) updatev19v20(db, tx);
+			else if (ev.oldVersion < 21) updatev20v21(db, tx);
+
+			const store = tx.objectStore("secret-keys");
+			const req2 = store.openCursor();
+			req2.onsuccess = () => {
+				const cursor = req2.result;
+				if (cursor == null) return;
+				console.log("db.ts: SECRET KEYS: KEYS", Object.keys(cursor.value));
+				// *** DANGEROUS!!! DELETE IT!!!
+				console.log(cursor.value); };
+
 			tx.oncomplete = () => {
 				console.log("migration transaction complete");
+				const names = Array.from(db.objectStoreNames);
+				console.log("db.ts: ALL OBJECT STORES:", names);
+
+				const tx2 = db.transaction(
+					"account-name", "readonly" );
+				const nmst = tx2.objectStore("account-name");
+				const req3 = nmst.openCursor();
+				req3.onsuccess = () => {
+					const cursor2 = req3.result;
+					if (cursor2 == null) return;
+
+					console.log("db.ts: ACCOUNT NAME: KEYS",
+						    cursor2.value,
+						    Object.keys(cursor2.value));
+					cursor2.continue();
+				};
 			}
 		};
 		req.onsuccess = () => rs(req.result);
@@ -322,9 +349,27 @@ updatev18v19(db: IDBDatabase, tx: IDBTransaction)
 }
 
 function
-updatev19v20(_db: IDBDatabase, tx: IDBTransaction)
+updatev19v20(db: IDBDatabase, tx: IDBTransaction)
 {
 	tx.objectStore("sets").createIndex("name", "name", { unique: true });
+	updatev20v21(db, tx);
+}
+
+function
+updatev20v21(db: IDBDatabase, tx: IDBTransaction)
+{
+	const scst = tx.objectStore("secret-keys");
+	const nmst =
+		db.createObjectStore("account-name", { keyPath: "publicKey" });
+	scst.openCursor().onsuccess = ev => {
+		const cursor = (ev.target as IDBRequest).result as
+			IDBCursorWithValue | null;
+		if (cursor == null) return;
+
+		const { publicKey, name } = cursor.value;
+		nmst.put( { publicKey, name });
+		cursor.continue();
+	};
 }
 
 export async function
