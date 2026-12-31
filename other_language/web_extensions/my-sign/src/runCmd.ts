@@ -8,6 +8,7 @@ import { type Cmd, type Result, isError } from "./cmd.js"
 export async function
 run<R>(p: Proc<Cmd, Result<R>>): Promise<R>
 {
+	console.log("runCmd.ts: BEGIN", p);
 	switch (p.tag) {
 		case "Req":
 			switch (p.cmd.tag) {
@@ -20,7 +21,11 @@ run<R>(p: Proc<Cmd, Result<R>>): Promise<R>
 					return run(p.next(acc2));
 				}
 				case "GetAllSymmetricKeys": {
-					return run(p.next(undefined));
+					console.log("runCmd.ts: GET ALL SYMMETRIC KEYS");
+					const sks: object =
+						(await browser.storage.session.get("pswds")).pswds ?? {};
+					console.log("runCmd.ts: GET ALL SYMMETRIC KEYS:", sks);
+					return run(p.next(sks));
 				}
 				case "GetInt": {
 					const n = Number(await readLine());
@@ -34,6 +39,7 @@ run<R>(p: Proc<Cmd, Result<R>>): Promise<R>
 					return run(p.next(undefined));
 			}
 		case "Done":
+			console.log("runCmd.ts: DONE:", p.result);
 			if (isError(p.result))	throw new Error(p.result.message);
 			else 			return (p.result.value);
 	}

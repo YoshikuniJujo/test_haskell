@@ -1,4 +1,5 @@
 import { Account, encodeSecretKey, type Event } from "./account.js";
+import { type SignedEvent } from "./crypto/schnorr.js";
 import { InputTabs } from "./inputTabs.js";
 import { OptionsState } from "./optionsState.js";
 import { selectOrToString, type OptionsObject } from "./optionsObject.js";
@@ -17,12 +18,14 @@ import { isUrl, findKey } from "./tools.js";
 
 import * as Bech32 from "./codec/bech32.js";
 import * as SymmetricKeyCache from "./symmetricKeyCache.js";
+import * as SymmetricKeyCacheProc from "./symmetricKeyCacheProc.js";
 import * as DB from "./db.js";
 import * as Log from "./log.js";
 
 import { type Proc, map, pure, bind } from "./process.js";
 import {
-	type Cmd, getAllClientsByPriority, getAccount, isError, success
+	type Cmd, getAllClientsByPriority, getAccount,
+	type Result, isError, error, success
 	} from "./cmd.js";
 import { run } from "./runCmd.js";
 
@@ -258,8 +261,10 @@ rgSymkey(tid: number, pbk: string)
 }
 
 async function
-signEvent(pbk: string, evt: Event)
+signEvent(pbk: string, evt: Event): Promise<SignedEvent>
 {
+//	return run(signEventProc(pbk, evt));
+
 	const acc = await getAccount0(unhex(pbk));
 	const smk = await SymmetricKeyCache.get(pbk);
 
@@ -267,6 +272,33 @@ signEvent(pbk: string, evt: Event)
 		Error("The expected cached symmetric key does not found.");
 	return acc.signEvent(evt, smk);
 }
+
+/*
+function
+signEventProc(pbk: string, evt: Event): Proc<Cmd, Result<SignedEvent>>
+{
+	const emsg = "This expected cached symmetric key does not found.";
+	return bind(
+		getAccount(unhex(pbk)), acc2 => bind(
+		SymmetricKeyCacheProc.get(pbk), smk => {
+
+//		if (smk === undefined) return pure(error(emsg));
+
+		const acc = new Account(
+			acc2.publicKey, acc2.name,
+			acc2.logN, acc2.salt, acc2.nonce,
+			acc2.keySecurityByte, acc2.ciphertext,
+			acc2.saltForCheckPassword,
+			acc2.hashForCheckPassword );
+
+		return pure(success(acc.signEvent(evt, smk))); }));
+
+//		if (smk === undefined) return pure(error(emsg));
+//		console.log("background.ts: SIGN EVENT PROC", smk);
+//		return pure(success(acc.signEvent(evt, smk)));
+//		}))
+}
+*/
 
 async function
 contentStarted(stid: number)

@@ -8,8 +8,17 @@ type Event = {
 	content: string
 }
 
+export type SignedEvent = {
+	created_at: number;
+	kind: number;
+	tags: string[][];
+	content: string;
+	pubkey: string;
+	id: string;
+	sig: string }
+
 export async function
-signEvent(ev: Event, sk: Uint8Array, pk: Uint8Array)
+signEvent(ev: Event, sk: Uint8Array, pk: Uint8Array): Promise<SignedEvent>
 {
 	const pkh = hex(pk);
 	const srlzd = JSON.stringify(

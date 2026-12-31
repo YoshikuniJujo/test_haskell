@@ -185,7 +185,7 @@ Account
 			{ N: 2 ** this.#logN, r: 8, p: 1, dkLen: 32 } );
 	}
 
-	async signEvent(ev: Event, smky: Uint8Array)
+	async signEvent(ev: Event, smky: Uint8Array): Promise<Schnorr.SignedEvent>
 	{
 		const cc = xchacha20poly1305(smky, this.#nonce, new Uint8Array([this.#keySecurityByte]));
 		const sk = cc.decrypt(this.#ciphertext);
