@@ -11,7 +11,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "webdriver": "^10.2.0"
+    "webdriver": "^10.3.0"
   },
   "overrides": {
     "deepmerge-ts": "8.0.0"
