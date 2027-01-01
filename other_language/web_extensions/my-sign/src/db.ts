@@ -10,7 +10,7 @@ import { PermissionNew } from "./permission.js";
 declare const __DEV__: boolean;
 
 const DB_NAME = "my-sign";
-const DB_VERSION = 21;
+const DB_VERSION = 22;
 
 const SECRET_KEYS = "secret-keys";
 const OLD_SET_CLIENTS = "setClients";
@@ -55,6 +55,7 @@ open()
 			else if (ev.oldVersion < 19) updatev18v19(db, tx);
 			else if (ev.oldVersion < 20) updatev19v20(db, tx);
 			else if (ev.oldVersion < 21) updatev20v21(db, tx);
+			else if (ev.oldVersion < 22) updatev21v22(db, tx);
 
 			const store = tx.objectStore("secret-keys");
 			const req2 = store.openCursor();
@@ -364,10 +365,30 @@ updatev20v21(db: IDBDatabase, tx: IDBTransaction)
 	scst.openCursor().onsuccess = ev => {
 		const cursor = (ev.target as IDBRequest).result as
 			IDBCursorWithValue | null;
-		if (cursor == null) return;
+		if (cursor == null) {
+			updatev21v22(db, tx);
+			return;
+		}
 
 		const { publicKey, name } = cursor.value;
 		nmst.put( { publicKey, name });
+		cursor.continue();
+	};
+}
+
+function
+updatev21v22(db: IDBDatabase, tx: IDBTransaction)
+{
+	const skst = tx.objectStore("secret-keys");
+	const req = skst.openCursor();
+
+	req.onsuccess = () => {
+		const cursor = req.result;
+		if (cursor === null) return;
+
+		const { name, ...rest } = cursor.value;
+		cursor.update(rest);
+
 		cursor.continue();
 	};
 }
@@ -514,7 +535,8 @@ addKeyPair0(key: Account)
 		const tx = db.transaction([SECRET_KEYS, "account-name"], "readwrite");
 		const store = tx.objectStore(SECRET_KEYS);
 		const stnm = tx.objectStore("account-name");
-		const req = store.add(key);
+		const { name, ...key2 } = key;
+		const req = store.add(key2);
 		const reqnm = stnm.add({ publicKey: key.publicKey, name: key.name });
 		tx.oncomplete = rs;
 		tx.onerror = () => rj(req.error);
