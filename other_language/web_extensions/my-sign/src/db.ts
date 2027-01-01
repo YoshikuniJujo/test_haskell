@@ -511,9 +511,11 @@ addKeyPair0(key: Account)
 	const db = await open();
 
 	return new Promise((rs, rj) => {
-		const tx = db.transaction(SECRET_KEYS, "readwrite");
+		const tx = db.transaction([SECRET_KEYS, "account-name"], "readwrite");
 		const store = tx.objectStore(SECRET_KEYS);
+		const stnm = tx.objectStore("account-name");
 		const req = store.add(key);
+		const reqnm = stnm.add({ publicKey: key.publicKey, name: key.name });
 		tx.oncomplete = rs;
 		tx.onerror = () => rj(req.error);
 		tx.onabort = () => rj(req.error);
@@ -615,8 +617,8 @@ getPublicKeysWithNames(): Promise<KeyWithName[]>
 	const db = await open();
 
 	return new Promise((rs, rj) => {
-		const tx = db.transaction(SECRET_KEYS, "readonly");
-		const store = tx.objectStore(SECRET_KEYS);
+		const tx = db.transaction("account-name", "readonly");
+		const store = tx.objectStore("account-name");
 		const req = store.getAll();
 
 		req.onsuccess = () => rs(req.result.map(key => ({
@@ -628,6 +630,7 @@ getPublicKeysWithNames(): Promise<KeyWithName[]>
 	});
 }
 
+/*
 export async function
 getPublicKeyOptions(cluuid: UUID): Promise<PublicKeyOption[]>
 {
@@ -651,6 +654,7 @@ getPublicKeyOptions(cluuid: UUID): Promise<PublicKeyOption[]>
 		req.onerror = () => rj(req.error);
 	});
 }
+*/
 
 export async function
 getPublicKeyOptions2(cluuid: UUID): Promise<PublicKeyOption[]>
@@ -887,11 +891,26 @@ getAccount(pk: Uint8Array): Promise<Account>
 	const db = await open();
 
 	return new Promise((rs, rj) => {
-		const tx = db.transaction(SECRET_KEYS, "readonly");
+		const tx = db.transaction(
+			[SECRET_KEYS, "account-name"], "readonly" );
 		const store = tx.objectStore(SECRET_KEYS);
-//		const req = store.get(pk.slice().buffer);
+		const stnm = tx.objectStore("account-name");
 		const req = store.get(pk as IDBValidKey);
-		req.onsuccess = () => rs(req.result);
+		const reqnm = stnm.get(pk as IDBValidKey);
+		tx.oncomplete = () => {
+			const sk = req.result;
+			rs({
+				publicKey: sk.publicKey,
+				logN: sk.logN,
+				name: reqnm.result.name,
+				salt: sk.salt,
+				nonce: sk.nonce,
+				keySecurityByte: sk.keySecurityByte,
+				ciphertext: sk.ciphertext,
+				saltForCheckPassword: sk.saltForCheckPassword,
+				hashForCheckPassword: sk.hashForCheckPassword
+			});
+		};
 		req.onerror = () => rj(req.error);
 	});
 }
@@ -901,12 +920,14 @@ deleteAccount(pk: Uint8Array): Promise<void>
 {
 	const db = await open();
 	const tx = db.transaction(
-		[SECRET_KEYS, "permissions", "set-clients"], "readwrite" );
+		[SECRET_KEYS, "permissions", "set-clients", "account-name"], "readwrite" );
 	const store = tx.objectStore(SECRET_KEYS);
 	const pm = tx.objectStore("permissions");
 	const sc = tx.objectStore("set-clients");
+	const an = tx.objectStore("account-name");
 
 	store.delete(pk as IDBValidKey);
+	an.delete(pk as IDBValidKey);
 
 	const pmIndex = pm.index("publicKey");
 	const pmReq = pmIndex.openCursor(IDBKeyRange.only(pk));
@@ -935,8 +956,8 @@ export async function
 getExportedAt(pk: Uint8Array): Promise<Date | undefined>
 {
 	const db = await open();
-	const tx = db.transaction(SECRET_KEYS, "readonly");
-	const store = tx.objectStore(SECRET_KEYS);
+	const tx = db.transaction(["account-name"], "readonly");
+	const store = tx.objectStore("account-name");
 	const req = store.get(pk as IDBValidKey);
 	return new Promise<Date | undefined>((rs, rj) => {
 		req.onsuccess = () => {
@@ -951,8 +972,8 @@ export async function
 setExportedAt(pk: Uint8Array): Promise<void>
 {
 	const db = await open();
-	const tx = db.transaction(SECRET_KEYS, "readwrite");
-	const store = tx.objectStore(SECRET_KEYS);
+	const tx = db.transaction("account-name", "readwrite");
+	const store = tx.objectStore("account-name");
 
 	const req = store.get(pk as IDBValidKey);
 
@@ -976,12 +997,40 @@ getAccounts(): Promise<Account[]>
 {
 	const db = await open();
 	return new Promise((rs, rj) => {
-		const tx = db.transaction(SECRET_KEYS, "readonly");
+		const tx = db.transaction([SECRET_KEYS, "account-name"], "readonly");
 		const store = tx.objectStore(SECRET_KEYS);
+		const stnm = tx.objectStore("account-name");
 		const req = store.getAll();
-		req.onsuccess = () => rs(req.result);
+		const reqnm = stnm.getAll();
+//		req.onsuccess = () => rs(req.result);
 		req.onerror = () => rj(req.error);
+		tx.oncomplete = () => {
+			const rslts = [];
+			const sks = req.result;
+			const ans = reqnm.result;
+			for (const sk of sks) {
+				const an = ans.find(
+					s => equalBytes(s.publicKey, sk.publicKey));
+				if (an == null) {
+					console.log("secret-key not found", sk);
+					continue;
+				}
+
+				console.log({ ...sk, ...an });
+				rslts.push({ ...sk, ...an });
+			}
+			rs(rslts);
+		};
 	});
+}
+
+function
+equalBytes(a: Uint8Array, b:Uint8Array): boolean
+{
+	if (a.length !== b.length) return false;
+	for (let i = 0; i < a.length; i++)
+		if (a [i] !== b[i]) return false;
+	return true;
 }
 
 export async function
@@ -1267,10 +1316,10 @@ renameAccount(
 {
 	const db = await open();
 	return new Promise((rs, rj) => {
-		const tx = db.transaction(SECRET_KEYS, "readwrite");
+		const tx = db.transaction("account-name", "readwrite");
 		tx.oncomplete = rs;
 		tx.onerror = () => rj(tx.error);
-		const store = tx.objectStore(SECRET_KEYS);
+		const store = tx.objectStore("account-name");
 		const req1 = store.get(publicKey as IDBValidKey);
 		req1.onsuccess = () => {
 			const r = req1.result;
