@@ -938,6 +938,22 @@ getAccount(pk: Uint8Array): Promise<Account>
 }
 
 export async function
+getAccountName(pk: Uint8Array): Promise<string>
+{
+	const db = await open();
+	return new Promise((rs, rj) => {
+		const tx = db.transaction("account-name", "readonly");
+		const store = tx.objectStore("account-name");
+		const req = store.get(pk as IDBValidKey);
+		tx.oncomplete = () => {
+			const anm = req.result;
+			rs(anm.name);
+		};
+		req.onerror = () => rj(req.error);
+	});
+}
+
+export async function
 deleteAccount(pk: Uint8Array): Promise<void>
 {
 	const db = await open();

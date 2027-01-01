@@ -24,7 +24,7 @@ import * as Log from "./log.js";
 
 import { type Proc, map, pure, bind } from "./process.js";
 import {
-	type Cmd, getAllClientsByPriority, getAccount,
+	type Cmd, getAllClientsByPriority, getAccount, getAccountName,
 	type Result, isError, error, success
 	} from "./cmd.js";
 import { run } from "./runCmd.js";
@@ -85,8 +85,8 @@ accountInfoProc(url: string): Proc<Cmd, AccountDisplay | null>
 		getAllClientsByPriority, cs => {
 		const c = accountInfo2(url, cs);
 		if (c == null) return pure(null); return bind(
-		getAccount(c.publicKey), acc =>
-		pure(accountInfo3(c, acc))
+		getAccountName(c.publicKey), nm =>
+		pure(accountInfo3(c, nm))
 		)})
 }
 
@@ -102,11 +102,11 @@ accountInfo2(url: string, cs: Client[]): Client | null
 }
 
 function
-accountInfo3(c: Client, acc2: T.Account): AccountDisplay
+accountInfo3(c: Client, nm: string): AccountDisplay
 {
 	return {
-		name: acc2.name,
-		publicKey: Bech32.encode("npub", acc2.publicKey),
+		name: nm,
+		publicKey: Bech32.encode("npub", c.publicKey),
 		positionX: c.positionX ?? 100,
 		positionY: c.positionY ?? 0,
 		backgroundColor: hexToRgb(c.backgroundColor ?? "#008000"),

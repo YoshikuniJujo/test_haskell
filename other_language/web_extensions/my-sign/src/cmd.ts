@@ -3,6 +3,7 @@ import { type Proc } from "./process.js"
 export type Cmd =
 	| { tag: "GetAllClientsByPriority"; }			// => Client[]
 	| { tag: "GetAccount"; pubKey: Uint8Array }		// => Account
+	| { tag: "GetAccountName"; pubKey: Uint8Array }		// => string
 	| { tag: "GetAllSymmetricKeys"; }			// => Map<string, Uint8Array>
 	| { tag: "GetInt" }
 	| { tag: "PutInt"; value: number }
@@ -15,6 +16,9 @@ export const getAllClientsByPriority = lift({ tag: "GetAllClientsByPriority" });
 
 export const getAccount = (pubKey: Uint8Array) =>
 	lift({ tag: "GetAccount", pubKey: pubKey });
+
+export const getAccountName = (pubKey: Uint8Array) =>
+	lift({ tag: "GetAccountName", pubKey: pubKey });
 
 export const getAllSymmetricKeys = lift({ tag: "GetAllSymmetricKeys" });
 

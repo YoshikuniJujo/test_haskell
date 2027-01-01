@@ -20,6 +20,10 @@ run<R>(p: Proc<Cmd, Result<R>>): Promise<R>
 					const acc2: T.Account = await DB.getAccount(p.cmd.pubKey);
 					return run(p.next(acc2));
 				}
+				case "GetAccountName": {
+					const anm: string = await DB.getAccountName(p.cmd.pubKey);
+					return run(p.next(anm));
+				}
 				case "GetAllSymmetricKeys": {
 					console.log("runCmd.ts: GET ALL SYMMETRIC KEYS");
 					const sks: object =
