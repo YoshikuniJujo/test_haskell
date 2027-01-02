@@ -7,8 +7,8 @@ module Example.Project where
 import Clash.Prelude
 
 -- Create a domain with the frequency of your input clock. For this example we used
--- 50 MHz.
-createDomain vSystem{vName="Dom50", vPeriod=hzToPeriod 50e6}
+-- 25 MHz.
+createDomain vSystem{vName="Dom25", vPeriod=hzToPeriod 25e6}
 
 -- | @topEntity@ is Clash@s equivalent of @main@ in other programming languages.
 -- Clash will look for it when compiling "Example.Project" and translate it to
@@ -17,26 +17,22 @@ createDomain vSystem{vName="Dom50", vPeriod=hzToPeriod 50e6}
 -- hand-wavily, a @topEntity@ must be translatable to a static number of wires.
 --
 -- Top entities must be monomorphic, meaning we have to specify all type variables.
--- In this case, we are using the @Dom50@ domain, which we created with @createDomain@
--- and we are using 8-bit unsigned numbers.
+-- In this case, we are using the @Dom25@ domain, which we created with @createDomain@
+-- and we are using 8-bit vectors numbers.
 topEntity ::
-  Clock Dom50 ->
-  Reset Dom50 ->
-  Enable Dom50 ->
-  Signal Dom50 (Unsigned 8) ->
-  Signal Dom50 (Unsigned 8)
-topEntity = exposeClockResetEnable accum
+  Clock Dom25 ->
+  Signal Dom25 (BitVector 7) ->
+  Signal Dom25 (BitVector 8)
+topEntity = exposeClock accum
 
 -- To specify the names of the ports of our top entity, we create a @Synthesize@ annotation.
 {-# ANN topEntity
   (Synthesize
     { t_name = "accum"
-    , t_inputs = [ PortName "CLK"
-                 , PortName "RST"
-                 , PortName "EN"
-                 , PortName "DIN"
+    , t_inputs = [ PortName "clk_25mhz"
+                 , PortName "btn"
                  ]
-    , t_output = PortName "DOUT"
+    , t_output = PortName "led"
     }) #-}
 
 -- Make sure GHC does not apply any optimizations to the boundaries of the design.
@@ -46,9 +42,14 @@ topEntity = exposeClockResetEnable accum
 -- | A simple accumulator that works on unsigned numbers of any size.
 -- It has hidden clock, reset, and enable signals.
 accum ::
-  (HiddenClockResetEnable dom, KnownNat n) =>
-  Signal dom (Unsigned n) ->
-  Signal dom (Unsigned n)
-accum = mealy accumT 0
+  (KnownNat n) =>
+  Signal dom (BitVector 7) ->
+  Signal dom (BitVector n)
+accum btn = -- pure 0b1011_0100
+	resize <$> btn
+
+{-
+mealy accumT 0
  where
   accumT s i = (s + i, s)
+  -}
